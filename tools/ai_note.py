@@ -3,12 +3,15 @@
 Usage:
     python tools/ai_note.py "Unit of Work"
     python tools/ai_note.py "Unit of Work" --pipeline groq,gemini,openrouter --force
+    python tools/ai_note.py --design "Auto-assign tickets to the least busy agent" --name "Ticket Auto Assign"
+    python tools/ai_note.py --design "..." --name "..." --dry-run   # print prompts, no API calls
 
 Step 1 (drafter) writes the note, each next step (reviewer) improves it.
 Uses only the Python standard library.
 """
 import argparse
 import json
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -16,7 +19,9 @@ from pathlib import Path
 
 VAULT = Path(__file__).resolve().parent.parent
 LEARNING_DIR = VAULT / "20 Learning"
-TEMPLATE = VAULT / "99 Templates" / "Concept Template.md"
+DESIGNS_DIR = VAULT / "10 Projects" / "Designs"
+TEMPLATES_DIR = VAULT / "99 Templates"
+INVALID_FILENAME_CHARS = re.compile(r'[<>:"/\\|?*]')
 
 
 def load_env(path: Path) -> dict:
@@ -115,15 +120,76 @@ NOTE:
 {draft}"""
 
 
+def design_draft_prompt(requirement: str, title: str, template: str, notes: list[str]) -> str:
+    return f"""You are a senior .NET architect. Write a feature design document titled "{title}".
+Requirement: {requirement}
+Context: ASP.NET Core project using Clean Architecture, CQRS with MediatR, EF Core for writes, Dapper for reads.
+Follow this template exactly (fill every section; set created to today's date):
+{template}
+Rules:
+- English only, concise, tables where the template has tables.
+- In "## Concepts Used" list concepts as [[wikilinks]]. Prefer these existing notes: {", ".join(notes)}
+  If a needed concept is not in the list, write it as plain text followed by "(to learn)".
+- Output raw Markdown only, no code fence around the whole document."""
+
+
+def design_review_prompt(requirement: str, draft: str, notes: list[str]) -> str:
+    return f"""You are reviewing a .NET feature design document.
+Original requirement: {requirement}
+Check: Clean Architecture layer rules, every write is a Command and every read is a Query,
+business rules in the domain, missing edge cases (validation, concurrency, not-found, authorization),
+database changes consistent with the domain model.
+Fix problems directly, keep the YAML frontmatter and section structure.
+[[wikilinks]] only to these existing notes: {", ".join(notes)}
+English only. Output the full corrected document as raw Markdown, no code fence, no comments.
+
+DOCUMENT:
+{draft}"""
+
+
+def safe_filename(name: str) -> str:
+    cleaned = INVALID_FILENAME_CHARS.sub("", name).strip()
+    return cleaned[:80] or "Untitled"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("concept", help="Concept name, becomes the note title")
+    parser.add_argument("text", help="Concept name, or the requirement when --design is used")
+    parser.add_argument("--design", action="store_true", help="Create a design document instead of a concept note")
+    parser.add_argument("--name", help="Design title / file name (default: derived from the requirement)")
+    parser.add_argument("--dry-run", action="store_true", help="Print the first prompt and exit, no API calls")
     parser.add_argument("--pipeline", help="Comma-separated providers, e.g. groq,gemini")
     parser.add_argument("--force", action="store_true", help="Overwrite an existing note")
     args = parser.parse_args()
 
     env = load_env(VAULT / ".env")
     pipeline = [p.strip() for p in (args.pipeline or env.get("PIPELINE", "groq,gemini")).split(",") if p.strip()]
+
+    if args.design:
+        title = safe_filename(args.name or " ".join(args.text.split()[:6]))
+        target = DESIGNS_DIR / f"{title}.md"
+        template_name = "Design Template.md"
+    else:
+        title = safe_filename(args.text)
+        target = LEARNING_DIR / f"{title}.md"
+        template_name = "Concept Template.md"
+
+    template = (TEMPLATES_DIR / template_name).read_text(encoding="utf-8")
+    notes = sorted(p.stem for p in LEARNING_DIR.glob("*.md") if p.stem != title)
+
+    def first_prompt() -> str:
+        if args.design:
+            return design_draft_prompt(args.text, title, template, notes)
+        return draft_prompt(title, template, notes)
+
+    def next_prompt(draft: str) -> str:
+        if args.design:
+            return design_review_prompt(args.text, draft, notes)
+        return review_prompt(title, draft, notes)
+
+    if args.dry_run:
+        print(f"Target: {target}\nPipeline: {' -> '.join(pipeline)}\n\n{first_prompt()}")
+        return 0
 
     for name in pipeline:
         if name not in PROVIDERS:
@@ -134,22 +200,19 @@ def main() -> int:
             print(f"Missing {key_name} in .env")
             return 1
 
-    target = LEARNING_DIR / f"{args.concept}.md"
     if target.exists() and not args.force:
         print(f"Note already exists: {target} (use --force to overwrite)")
         return 1
-
-    notes = sorted(p.stem for p in LEARNING_DIR.glob("*.md") if p.stem != args.concept)
-    template = TEMPLATE.read_text(encoding="utf-8")
 
     text = ""
     for index, name in enumerate(pipeline):
         call = PROVIDERS[name][0]
         role = "Drafting" if index == 0 else "Reviewing"
         print(f"[{index + 1}/{len(pipeline)}] {role} with {name}...")
-        prompt = draft_prompt(args.concept, template, notes) if index == 0 else review_prompt(args.concept, text, notes)
+        prompt = first_prompt() if index == 0 else next_prompt(text)
         text = strip_code_fence(call(env, prompt))
 
+    target.parent.mkdir(parents=True, exist_ok=True)
     footer = f"\n---\n*Generated by: {' -> '.join(pipeline)}*\n"
     target.write_text(text + footer, encoding="utf-8")
     print(f"Saved: {target}")
