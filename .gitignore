@@ -1,0 +1,11 @@
+# Secrets
+.env
+
+# Obsidian per-device state
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/plugins/*/data.json
+
+# Python
+__pycache__/
+*.pyc

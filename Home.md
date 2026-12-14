@@ -1,14 +1,25 @@
-# 🏠 Home
+---
+type: index
+tags: [home]
+---
+# Home
 
-Trang bắt đầu của vault. Bấm vào các liên kết bên dưới để đi tới ghi chú.
+## Start Here
+- [[How to Use Obsidian]]
+- [[Clean Architecture]] ← root of the .NET knowledge map
+- [[Project Ticket]]
+- [[AI Workflow]]
 
-## Điều hướng
-- [[Cách dùng Obsidian]] — hướng dẫn nhanh
-- [[Project Ticket]] — ví dụ ghi chú dự án
-- [[Clean Architecture]] — ví dụ ghi chú kiến thức
+## Folders
+| Folder | Purpose |
+|---|---|
+| `00 Inbox` | Quick capture |
+| `10 Projects` | Project notes |
+| `20 Learning` | Concept notes (knowledge map) |
+| `30 Daily` | Daily learning log |
+| `40 AI` | AI workflow + prompts |
+| `50 Canvas` | Visual diagrams |
+| `99 Templates` | Note templates |
 
-## Thư mục
-- `00 Inbox` — ghi nhanh, chưa phân loại
-- `10 Projects` — ghi chú theo dự án
-- `20 Learning` — kiến thức đã học
-- `99 Templates` — mẫu ghi chú
+## Status Tags
+`status: learning` → `status: understood` → `status: review`

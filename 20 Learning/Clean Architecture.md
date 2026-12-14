@@ -1,17 +1,24 @@
 ---
-tags: [kien-thuc, dotnet, kien-truc]
+type: concept
+layer: all
+level: beginner
+status: learning
 created: 2026-12-14
+tags: [dotnet, concept, architecture]
 ---
 # Clean Architecture
 
-## Các tầng
-1. **Domain** — entity, logic nghiệp vụ, không phụ thuộc gì
-2. **Application** — use case (CQRS command/query)
-3. **Infrastructure** — database, dịch vụ bên ngoài
-4. **API** — endpoint
+## Definition
+An architecture that separates code into layers, where dependencies only point inward.
 
-> [!tip] Quy tắc phụ thuộc
-> Tầng trong không được biết gì về tầng ngoài.
+## Layers
+1. [[Domain Layer]]
+2. [[Application Layer]]
+3. [[Infrastructure Layer]]
+4. [[API Layer]]
 
-## Dùng ở đâu
-- [[Project Ticket]]
+> [!tip] Dependency Rule
+> Inner layers know nothing about outer layers.
+
+## Related
+- Used in [[Project Ticket]]

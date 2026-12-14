@@ -1,18 +1,19 @@
 ---
-tags: [du-an, dotnet]
-status: dang-lam
+type: project
+status: active
+repo: D:\0 CS\project_ticket
 created: 2026-12-14
+tags: [project, dotnet]
 ---
 # Project Ticket
 
-Hệ thống quản lý ticket. Mã nguồn: `D:\0 CS\project_ticket`
+Ticket management system built with [[Clean Architecture]].
 
-## Kiến trúc
-Áp dụng [[Clean Architecture]].
+## Concepts Used
+- [[CQRS]], [[Command]], [[Query]]
+- [[Entity]], [[Domain Event]]
+- [[EF Core]], [[Dapper]]
 
-## Việc cần làm
-- [ ] Ghi lại các quyết định thiết kế
-- [ ] Ghi chú về cấu trúc database (`init.sql`)
-
-## Nhật ký
-- **2026-12-14**: Tạo ghi chú.
+## TODO
+- [ ] Record design decisions
+- [ ] Document database schema (`init.sql`)

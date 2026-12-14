@@ -1,0 +1,23 @@
+{
+  "nodes": [
+    {"id":"ca","type":"file","file":"20 Learning/Clean Architecture.md","x":0,"y":-400,"width":300,"height":120},
+    {"id":"api","type":"file","file":"20 Learning/API Layer.md","x":-600,"y":-150,"width":260,"height":100},
+    {"id":"app","type":"file","file":"20 Learning/Application Layer.md","x":-200,"y":-150,"width":260,"height":100},
+    {"id":"dom","type":"file","file":"20 Learning/Domain Layer.md","x":200,"y":-150,"width":260,"height":100},
+    {"id":"inf","type":"file","file":"20 Learning/Infrastructure Layer.md","x":600,"y":-150,"width":260,"height":100},
+    {"id":"cqrs","type":"file","file":"20 Learning/CQRS.md","x":-200,"y":100,"width":260,"height":100},
+    {"id":"ent","type":"file","file":"20 Learning/Entity.md","x":200,"y":100,"width":260,"height":100},
+    {"id":"note","type":"text","text":"Dependencies point INWARD → Domain","x":-600,"y":100,"width":260,"height":80,"color":"4"}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"ca","toNode":"api","toEnd":"arrow"},
+    {"id":"e2","fromNode":"ca","toNode":"app","toEnd":"arrow"},
+    {"id":"e3","fromNode":"ca","toNode":"dom","toEnd":"arrow"},
+    {"id":"e4","fromNode":"ca","toNode":"inf","toEnd":"arrow"},
+    {"id":"e5","fromNode":"api","toNode":"app","toEnd":"arrow","label":"depends on"},
+    {"id":"e6","fromNode":"app","toNode":"dom","toEnd":"arrow","label":"depends on"},
+    {"id":"e7","fromNode":"inf","toNode":"dom","toEnd":"arrow","label":"depends on"},
+    {"id":"e8","fromNode":"app","toNode":"cqrs","toEnd":"arrow"},
+    {"id":"e9","fromNode":"dom","toNode":"ent","toEnd":"arrow"}
+  ]
+}
