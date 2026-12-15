@@ -39,7 +39,7 @@ def post_json(url: str, payload: dict, headers: dict) -> dict:
     request = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", **headers},
+        headers={"Content-Type": "application/json", "User-Agent": "ai-note/1.0", **headers},
         method="POST",
     )
     try:
