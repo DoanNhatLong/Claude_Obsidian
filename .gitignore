@@ -9,3 +9,7 @@
 # Python
 __pycache__/
 *.pyc
+
+# Web
+node_modules/
+dist/
