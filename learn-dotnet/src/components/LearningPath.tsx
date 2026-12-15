@@ -60,7 +60,11 @@ export default function LearningPath() {
           <li key={index} className="stage">
             <div className="stage-header">
               <span className="stage-number">{index + 1}.</span>
-              <h3>{stage.title}</h3>
+              <h3>
+                <a className="stage-link" href={"#stage-" + (index + 1)}>
+                  {stage.title}
+                </a>
+              </h3>
               <label>
                 <input
                   type="checkbox"
