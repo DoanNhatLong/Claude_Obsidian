@@ -1,0 +1,21 @@
+title = "Project: Learn DotNet practice console (fix round 2)"
+request = "Fix the CSS import path and the parentheses hint"
+output = "[[Learn DotNet]], `learn-dotnet/`"
+
+[[steps]]
+ai = "groq"
+task = "Fix import path"
+save = "learn-dotnet/src/components/TryIt.tsx"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/components/TryIt.tsx"]
+prompt = """
+The build cannot resolve './tryit.css'. The file is src/tryit.css and this component is src/components/TryIt.tsx, so the import must be '../tryit.css'. Change nothing else. Output only the complete code.
+"""
+
+[[steps]]
+ai = "openrouter"
+task = "Fix parentheses hint"
+save = "learn-dotnet/src/checkCode.ts"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/checkCode.ts"]
+prompt = """
+In kind 'exact', the parentheses rule compares the typed code with the answer. It must look only at the typed code: show the hint when its number of ( differs from its number of ). Remove what becomes unused. Change nothing else. Output only the complete code.
+"""

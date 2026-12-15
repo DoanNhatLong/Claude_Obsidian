@@ -1,0 +1,102 @@
+title = "Project: Learn DotNet practice console"
+request = "A simple console in every part of stage 1: the learner types code, the page compares it with the answer and shows success or a hint"
+output = "[[Learn DotNet]], `learn-dotnet/`"
+
+[[steps]]
+ai = "openrouter"
+task = "Write answer checker"
+save = "learn-dotnet/src/checkCode.ts"
+inputs = ["10 Projects/Code Conventions.md"]
+prompt = '''
+Write checkCode.ts: pure TypeScript (strict), no imports, no DOM. It compares C# code typed by a beginner with known answers. It does not run C#.
+Exports:
+export type Challenge =
+  | { kind: 'exact'; prompt: string; answers: string[]; output: string }
+  | { kind: 'greeting'; prompt: string };
+export type CheckResult = { ok: true; output: string } | { ok: false; hint: string };
+export function checkCode(code: string, challenge: Challenge): CheckResult
+
+Normalizing (used for typed code and answers): replace curly double quotes with "; remove // and /* */ comments that are outside string literals; outside string literals remove all whitespace, except keep one space between two identifier characters (so "int   age=30 ;" equals "int age = 30;"). Text inside double quotes stays exactly as typed, including spaces. Write it as a character scanner, not one big regex.
+
+kind 'exact': compare the normalized code with each normalized answer. First match of this list decides:
+1. nothing left after normalizing -> "Type your code first."
+2. equal -> ok with challenge.output
+3. equal ignoring letter case -> "Check upper and lower case: C# is case-sensitive."
+4. equal after removing all ; from both -> "Every statement ends with one semicolon (;)."
+5. the code has a ' or equals the answer after removing all " and ' and all whitespace from both -> "Put text between double quotes."
+6. equal after emptying every string literal in both -> "The text between the quotes is different. Check every letter, space and sign."
+7. the number of ( and ) outside strings differs -> "Check the parentheses: every ( needs a )."
+8. otherwise -> "Not quite. Compare your code with the example above."
+
+kind 'greeting': the learner stores their own name and age in variables and prints both. Check in this order:
+1. empty -> "Type your code first."
+2. split normalized code into statements at ; outside strings. If text remains after the last ; -> "Every statement ends with one semicolon (;)."
+3. a declaration `string x="..."` or `var x="..."` must exist -> otherwise "Store your name in a string variable, for example: string name = \"Ann\";"
+4. a declaration `int y=digits` or `var y=digits` must exist -> otherwise "Store your age in an int variable, for example: int age = 20;"
+5. a statement Console.WriteLine(...) must exist. If it exists only with different letter case -> the case-sensitive hint from above. If missing -> "Print the greeting with Console.WriteLine."
+6. The argument must be either one interpolated string $"..." or parts joined with + (string literals, interpolated strings, variable names). Evaluate it: replace {variable} with its value. An unknown variable or an argument that cannot be evaluated -> "Use the variable names exactly as you declared them, for example: $\"Hi, {name}! You are {age}.\""
+7. The argument must use both the name variable and the age variable -> otherwise "Print both variables: the name and the age."
+Then ok with the evaluated text as output. Several Console.WriteLine statements are allowed: evaluate all, join the outputs with \n, and require that together they use both variables. Any other statement -> the hint from step 8 of 'exact' without "above": "Not quite. Compare your code with the solution."
+Every hint is a constant. Output only the code.
+'''
+
+[[steps]]
+ai = "groq"
+task = "Write challenges"
+save = "learn-dotnet/src/practice.ts"
+inputs = ["10 Projects/Code Conventions.md"]
+prompt = '''
+Write practice.ts. Start with: import type { Challenge } from './checkCode';
+Export const practice: Record<number, Challenge[]> with key 1 (stage number) holding exactly these 6 challenges in this order. Challenge is { kind: 'exact'; prompt; answers: string[]; output } or { kind: 'greeting'; prompt }.
+Answers are C# code in String.raw template literals, several statements on separate lines. Where a variable is declared, add a second answer using var instead of the type.
+1. exact. Prompt: Type the line that prints: Hello, .NET!   Output: Hello, .NET!
+2. exact. Prompt: Print "Good " with Console.Write, then "morning!" with Console.WriteLine.   Output: Good morning!
+3. exact. Prompt: Declare an int variable named count with the value 5, then print it.   Output: 5
+4. exact. Prompt: Declare a bool variable named isReady with the value true, then print it.   Output: True
+5. exact. Prompt: Declare a string variable named city with the value "Hue", then use string interpolation to print: I live in Hue   Output: I live in Hue
+6. greeting. Prompt: Type your solution here. Use your own name and age.
+Output only the code.
+'''
+
+[[steps]]
+ai = "groq"
+task = "Write TryIt component"
+save = "learn-dotnet/src/components/TryIt.tsx"
+inputs = ["10 Projects/Code Conventions.md"]
+prompt = '''
+Write TryIt.tsx, React 19 + TypeScript strict: export default function TryIt({ challenge }: { challenge: Challenge }).
+Imports: useId, useState from 'react' (and "import type" for event types if needed); checkCode from '../checkCode'; import type { Challenge, CheckResult } from '../checkCode'; '../tryit.css'.
+Markup: <section className="try-it" aria-labelledby={titleId}> with <h3 id={titleId}>Try it</h3>, <p id={promptId} className="try-prompt">{challenge.prompt}</p>, then a <form> with
+- <textarea className="try-input" aria-label="Your C# code" aria-describedby={promptId} rows={4} spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off" placeholder="Type your code here">
+- <div className="try-actions"><button type="submit" className="try-run">Run</button><span className="try-key">Ctrl + Enter</span></div>
+Submit (button, or Ctrl+Enter / Cmd+Enter in the textarea via form.requestSubmit()) calls preventDefault and sets result = checkCode(code, challenge). Editing the text clears the old result.
+After the form: <div className="try-result" role="status"> always in the DOM, containing when there is a result:
+- ok: <p className="try-ok">Success! Your code is correct.</p> and <pre className="try-output">{output}</pre>
+- not ok: <p className="try-fail">{hint}</p>
+Output only the code.
+'''
+
+[[steps]]
+ai = "groq"
+task = "Add TryIt to StagePage"
+save = "learn-dotnet/src/components/StagePage.tsx"
+inputs = ["learn-dotnet/src/components/StagePage.tsx"]
+prompt = '''
+Add the practice console to this page and change nothing else:
+- import TryIt from './TryIt'; import { practice } from '../practice';
+- before the return: const challenge = practice[number]?.[current];  (use the real name of the part index state variable)
+- for a section part: render {challenge && <TryIt key={`${number}-${current}`} challenge={challenge} />} directly after the EditorTerminal of the section
+- for the exercise part of a stage that has a lesson: render the same line after the hints list and before the <details className="solution">
+Output only the complete code.
+'''
+
+[[steps]]
+ai = "gemini"
+task = "Write console styles"
+save = "learn-dotnet/src/tryit.css"
+inputs = ["learn-dotnet/src/components/TryIt.tsx", "learn-dotnet/src/classroom.css"]
+prompt = '''
+Write tryit.css for the TryIt component. It is shown inside .classroom, where classroom.css resets elements with rules like ".classroom button" and ".classroom pre", so start every selector with ".classroom .try-it".
+Design: it must stand out from the read-only editor and terminal above it: white box, 2px accent border #512bd4, rounded, padding, margin 32px 0. h3 in accent color. .try-input: full width, box-sizing border-box, dark background #0c0c0c, text #e6e6f0, monospace 16px, line-height 1.6, vertical resize only, readable placeholder, clear focus outline. .try-run: solid accent button, white bold text, hover state. .try-key small muted. .try-ok bold dark green on light green box, .try-fail dark red on light red box, both with padding and a left border. .try-output: black background, light green monospace text, white-space pre-wrap, overflow-wrap anywhere. Contrast at least 4.5:1. Works at 360px. No animations.
+Output only the CSS, nothing that is already in classroom.css.
+'''

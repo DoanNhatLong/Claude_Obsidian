@@ -1,0 +1,51 @@
+title = "Project: Learn DotNet practice console (fix round)"
+request = "Rewrite the answer checker with a tokenizer, because 10 of 35 test answers were judged wrong"
+output = "[[Learn DotNet]], `learn-dotnet/src/checkCode.ts`"
+
+[[steps]]
+ai = "openrouter"
+task = "Rewrite answer checker"
+save = "learn-dotnet/src/checkCode.ts"
+inputs = ["10 Projects/Code Conventions.md"]
+prompt = '''
+Write checkCode.ts: pure TypeScript (strict, no unused variables), no imports, no DOM. It compares beginner C# code with known answers, it does not run C#. Keep it short: tokenize once, then work only on tokens.
+
+export type Challenge =
+  | { kind: 'exact'; prompt: string; answers: string[]; output: string }
+  | { kind: 'greeting'; prompt: string };
+export type CheckResult = { ok: true; output: string } | { ok: false; hint: string };
+export function checkCode(code: string, challenge: Challenge): CheckResult
+
+TOKENIZER: first replace curly double quotes (\u201C \u201D) with ". Then loop with one regex with the sticky or global flag and matchAll, so it always moves forward and can never loop forever. Token = { type: 'word' | 'string' | 'interpolated' | 'symbol'; text: string }.
+Alternatives in order: // comment to end of line (skip), /* */ comment (skip), whitespace (skip), $"..." (interpolated, text = content without $ and quotes), "..." (string, text = content without quotes), [\p{L}\p{N}_]+ with the u flag (word), any other single character (symbol). Strings do not span lines.
+
+kind 'exact'. Two token lists are equal when types and texts are equal. Check in this order, against every answer:
+1. no tokens -> "Type your code first."
+2. equal -> ok with challenge.output
+3. equal when all texts are lowercased -> "Check upper and lower case: C# is case-sensitive."
+4. equal after removing ; tokens from both -> "Every statement ends with one semicolon (;)."
+5. the flat text is equal: join all token texts, remove every whitespace, ' " and $ character, on both sides -> "Put text between double quotes." But if the code contains the same number of string tokens and interpolated tokens as the answer, skip this rule.
+6. equal when the text of string and interpolated tokens is ignored -> "The text between the quotes is different. Check every letter, space and sign."
+7. the typed code itself has a different number of ( and ) symbols -> "Check the parentheses: every ( needs a )."
+8. otherwise -> "Not quite. Compare your code with the example above."
+
+kind 'greeting': the learner stores their own name and age and prints both.
+1. no tokens -> "Type your code first."
+2. the last token is not ; -> "Every statement ends with one semicolon (;)."
+3. split into statements at ; tokens, ignore empty ones. Classify each one by its exact tokens:
+   name declaration: string|var, word, =, string token (nothing else). Age declaration: int|var, word, =, word of digits only. Print: Console . WriteLine ( ...argument tokens... )
+4. no name declaration -> "Store your name in a string variable, for example: string name = \"Ann\";"
+5. no age declaration -> "Store your age in an int variable, for example: int age = 20;"
+6. no print statement: if one exists when lowercased -> the case hint from 'exact', else -> "Print the greeting with Console.WriteLine."
+7. any statement that is none of the three kinds -> "Not quite. Compare your code with the solution."
+8. evaluate each print: the argument is one or more operands separated by + symbols. Operand: string token (its text as is, {x} is NOT replaced and does NOT count as using a variable), interpolated token (replace each {x} with the value of variable x, trimmed), or one word that is a variable. Remember which variables were used. Unknown variable or anything else -> "Use the variable names exactly as you declared them, for example: $\"Hi, {name}! You are {age}.\""
+9. the name and age variables were not both used -> "Print both variables: the name and the age."
+10. ok, output = printed lines joined with \n. Quotes are never part of the output.
+
+These cases must work:
+exact, answer Console.WriteLine("Hello, .NET!"); : with curly quotes -> ok. Console.WriteLine(Hello, .NET!); and the version with single quotes -> rule 5. Two spaces inside the text -> rule 6.
+exact, answer int count = 5; Console.WriteLine(count); : "int   count=5 ;Console.WriteLine( count );" -> ok. "int count = 5;" alone -> rule 8. Missing ; after 5 -> rule 4.
+greeting: string name = "Long"; int age = 20; Console.WriteLine($"Hi, {name}! You are {age}."); -> ok, output: Hi, Long! You are 20.
+greeting with Console.WriteLine("Hi {name} {age}"); without the $ -> rule 9.
+Output only the code.
+'''

@@ -3,6 +3,8 @@ import { stages } from '../content';
 import { lessons } from '../lessons';
 import CodeBlock from './CodeBlock';
 import '../classroom.css';
+import TryIt from './TryIt';
+import { practice } from '../practice';
 
 interface EditorTerminalProps {
   code: string;
@@ -99,6 +101,9 @@ export default function StagePage({ number }: { number: number }) {
   const isLast = current === parts.length - 1;
   const nextStage = number < total ? stages[number] : null;
 
+  // Practice console challenge for the current part
+  const challenge = practice[number]?.[current];
+
   return (
     <div className="classroom">
       <header className="class-bar">
@@ -153,6 +158,12 @@ export default function StagePage({ number }: { number: number }) {
                   label={`${part.title} example`}
                   output={part.output}
                 />
+                {challenge && (
+                  <TryIt
+                    key={`${number}-${current}`}
+                    challenge={challenge}
+                  />
+                )}
               </>
             )}
 
@@ -165,6 +176,12 @@ export default function StagePage({ number }: { number: number }) {
                       <li key={hi}>{hint}</li>
                     ))}
                   </ul>
+                )}
+                {challenge && (
+                  <TryIt
+                    key={`${number}-${current}`}
+                    challenge={challenge}
+                  />
                 )}
                 <details className="solution">
                   <summary>Show solution</summary>

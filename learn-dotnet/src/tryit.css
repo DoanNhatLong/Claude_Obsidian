@@ -1,0 +1,120 @@
+.classroom .try-it {
+  background: #ffffff;
+  border: 2px solid #512bd4;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin: 32px 0;
+}
+
+.classroom .try-it h3 {
+  color: #512bd4;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.classroom .try-it .try-prompt {
+  color: #333333;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.classroom .try-it .try-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: #0c0c0c;
+  color: #e6e6f0;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 1rem;
+  border: 1px solid #222222;
+  border-radius: 6px;
+  resize: vertical;
+  margin-bottom: 1rem;
+}
+
+.classroom .try-it .try-input::placeholder {
+  color: #888899;
+  opacity: 1;
+}
+
+.classroom .try-it .try-input:focus {
+  outline: 3px solid #8b6cff;
+  outline-offset: 2px;
+}
+
+.classroom .try-it .try-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.classroom .try-it .try-run {
+  background: #512bd4;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 0.625rem 1.5rem;
+  border-radius: 6px;
+  font-size: 1rem;
+  border: none;
+  cursor: pointer;
+}
+
+.classroom .try-it .try-run:hover {
+  background: #3e1fa0;
+}
+
+.classroom .try-it .try-key {
+  color: #555555;
+  font-size: 0.875rem;
+}
+
+.classroom .try-it .try-result {
+  margin-top: 1rem;
+}
+
+.classroom .try-it .try-ok {
+  background: #e6f4ea;
+  color: #135c2e;
+  font-weight: 700;
+  padding: 0.875rem 1rem;
+  border-left: 4px solid #135c2e;
+  border-radius: 0 6px 6px 0;
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.classroom .try-it .try-fail {
+  background: #fce8e6;
+  color: #a51d24;
+  font-weight: 700;
+  padding: 0.875rem 1rem;
+  border-left: 4px solid #a51d24;
+  border-radius: 0 6px 6px 0;
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.classroom .try-it .try-output {
+  background: #000000;
+  color: #8bf8b8;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  padding: 1rem;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+@media (max-width: 360px) {
+  .classroom .try-it {
+    padding: 1rem 0.75rem;
+  }
+}
