@@ -1,0 +1,84 @@
+title = "Project: Learn DotNet site in React"
+request = "Rewrite the plain HTML page as a basic React site (Vite + TypeScript), same content and look"
+output = "[[Learn DotNet]], `learn-dotnet/`"
+
+[[steps]]
+ai = "groq"
+task = "Write content data"
+save = "learn-dotnet/src/content.ts"
+inputs = ["10 Projects/Learn DotNet.md"]
+prompt = """
+Convert the Markdown content into a TypeScript data file for a React site. Keep all wording, do not add facts. Output only the code of content.ts.
+Export exactly these, with interfaces also exported. All strings are plain text: no Markdown marks, no HTML.
+interface Term { name: string; text: string }          // name is the bold part
+interface Stage { title: string; goal: string; topics: string; exercise: string }   // title without its number
+interface Step { title: string; code: string; label: string }   // label describes the code for screen readers
+interface Faq { question: string; answer: string }     // without "Q1:" and "A:"
+interface ExternalLink { text: string; url: string }
+export const intro: string            // the first sentence of "What is .NET"
+export const concepts: Term[]         // C#, runtime, BCL, SDK; text starts with the verb, e.g. "is the main language..."
+export const conceptsSummary: string  // the "All of these pieces work together" paragraph
+export const appTypes: Term[]
+export const stages: Stage[]          // 6 items
+export const downloadUrl: string
+export const steps: Step[]            // 3 items, titles without "Step (a):"; code uses template literals
+export const programOutput: string
+export const faqs: Faq[]
+export const links: ExternalLink[]
+"""
+
+[[steps]]
+ai = "groq"
+task = "Write CodeBlock"
+save = "learn-dotnet/src/components/CodeBlock.tsx"
+prompt = """
+Write a React 19 + TypeScript (strict) component file CodeBlock.tsx. Default export function CodeBlock({ code, label }: { code: string; label: string }).
+Markup: <div className="code-block"><div className="code-bar"><button type="button" className="copy-btn" aria-label={"Copy " + label}>...</button></div><pre><code>{code}</code></pre></div>
+Clicking copies code with navigator.clipboard.writeText inside try/catch. Button text: "Copy", then "Copied!" or "Failed" for 2 seconds. Clear a pending timer on a new click and on unmount.
+Import only what is used. The project uses verbatimModuleSyntax, so import types with "import type". Do not import React. Output only the code.
+"""
+
+[[steps]]
+ai = "openrouter"
+task = "Write LearningPath"
+save = "learn-dotnet/src/components/LearningPath.tsx"
+inputs = ["learn-dotnet/src/content.ts"]
+prompt = """
+Write a React 19 + TypeScript (strict) component file LearningPath.tsx. Default export function LearningPath(), no props. Import stages from '../content'.
+- State: boolean[] of done stages, one per stage, loaded with a lazy useState initializer from localStorage key "learn-dotnet-progress" and saved in useEffect. Wrap both in try/catch and validate the stored value (array of the right length with booleans), otherwise start with all false.
+- Markup: a div.progress with a row holding <span>Progress</span> and <span>{n} of {total} done</span>, then <progress aria-label="Learning progress" value max>. Then <ol className="stages"> with one <li className="stage"> per stage containing: div.stage-header with span.stage-number ("1."), h3 title, and a <label> with a checkbox and the text "Mark as done"; then three <p> with <strong>Goal:</strong>, <strong>Topics:</strong>, <strong>Exercise:</strong>. Each checkbox needs a unique aria-label such as "Mark Basics as done".
+- Update state immutably. Use a stable key. Import only what is used, do not import React. Output only the code.
+"""
+
+[[steps]]
+ai = "openrouter"
+task = "Write App"
+save = "learn-dotnet/src/App.tsx"
+inputs = ["learn-dotnet/src/content.ts", ".ai/learn-dotnet-old.html"]
+prompt = """
+Write App.tsx (React 19 + TypeScript strict, default export function App) that rebuilds the page of the old HTML file using data from './content'.
+Use the existing components: import CodeBlock from './components/CodeBlock' (props: code, label) and import LearningPath from './components/LearningPath' (no props, renders progress and the stages only, not the heading).
+Structure: <header className="nav"><nav aria-label="Main"> with 6 anchor links from a const array; <main>; div.hero with h1 "Learn .NET", intro and <a className="button" href="#path">Start learning path</a>; one <section id> per section with an h2: what, build, path, first-program, faq, next; <footer>.
+First program section: a sentence with a link to downloadUrl, then for each step an h3 "Step 1: title" and a CodeBlock, then h3 "Output" and <pre className="output">{programOutput}</pre>. FAQ uses <details><summary>. External links get target="_blank" rel="noreferrer".
+Render text as plain JSX, never dangerouslySetInnerHTML. Put a space between a bold term and its text. Import only what is used, do not import React or any CSS. Output only the code.
+"""
+
+[[steps]]
+ai = "gemini"
+task = "Write styles"
+save = "learn-dotnet/src/index.css"
+inputs = [".ai/learn-dotnet-old.html", "learn-dotnet/src/App.tsx", "learn-dotnet/src/components/LearningPath.tsx", "learn-dotnet/src/components/CodeBlock.tsx"]
+prompt = """
+Write index.css for the React files so the page looks the same as the old HTML page (reuse its colors, spacing and card style). Style every class and element used in the React files, and nothing that is not used.
+Must hold: accent #512bd4; body text 16px or more; content max-width 900px centered; sticky nav whose links scroll sideways on narrow screens and start at the left edge; sections have scroll-margin-top so the sticky nav does not cover headings; the copy button sits in .code-bar above the code; pre scrolls inside itself; ol.stages has no list markers; stage-header puts the label on the right; h3 inside has no margin; full-width <progress> in the accent color (with ::-webkit-progress-bar, ::-webkit-progress-value and ::-moz-progress-bar); visible :focus-visible outline; no horizontal page scroll at 360px.
+Output only the CSS.
+"""
+
+[[steps]]
+ai = "gemini"
+task = "Review code"
+save = ".ai/learn-dotnet-react-review.md"
+inputs = ["learn-dotnet/src/content.ts", "learn-dotnet/src/App.tsx", "learn-dotnet/src/components/LearningPath.tsx", "learn-dotnet/src/components/CodeBlock.tsx", "learn-dotnet/src/index.css"]
+prompt = """
+Review this React + TypeScript site. Report only real bugs you can point to: type errors, wrong hooks usage, broken anchors, missing styles for used classes, accessibility problems. Numbered list, most serious first, maximum 6, each with file, problem and exact fix. If there are none, output "No issues".
+"""

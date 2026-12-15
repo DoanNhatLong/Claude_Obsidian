@@ -1,0 +1,26 @@
+title = "Project: Learn DotNet site in React (fix round)"
+request = "Fix the problems Claude found in the build and browser check"
+output = "[[Learn DotNet]], `learn-dotnet/`"
+
+[[steps]]
+ai = "groq"
+task = "Fix content data"
+save = "learn-dotnet/src/content.ts"
+inputs = ["learn-dotnet/src/content.ts"]
+prompt = """
+Fix this TypeScript file and keep everything else unchanged:
+1. The code field of each step must contain only the commands or C# code: remove the Markdown fence lines (three backticks with bash or csharp, and the closing three backticks). No leading or trailing newline in the value.
+2. Remove every Markdown backtick inside the text strings (for example `Console.WriteLine`, `if/else`, `Program.cs`, `Car`, `Newtonsoft.Json`, `curl`, `dotnet add package <PackageName>`). Keep the words.
+3. In concepts, rename "runtime" to "Runtime (CLR)".
+Output only the full corrected code of content.ts.
+"""
+
+[[steps]]
+ai = "groq"
+task = "Fix App"
+save = "learn-dotnet/src/App.tsx"
+inputs = ["learn-dotnet/src/App.tsx"]
+prompt = """
+The build fails with: src/App.tsx(8,3): error TS6133: 'stages' is declared but its value is never read.
+Remove that unused import. Change nothing else. Output only the full corrected code of App.tsx.
+"""

@@ -8,6 +8,7 @@ tags: [home]
 - [[How to Use Obsidian]]
 - [[Clean Architecture]] ← root of the .NET knowledge map
 - [[Project Ticket]]
+- [[Code Conventions]] ← rules every AI follows when coding
 - [[AI Workflow]]
 - [[AI Log]] ← what each AI did
 

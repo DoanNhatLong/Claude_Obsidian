@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 :root { font-family: system-ui, sans-serif; line-height: 1.5; color: #1f2328; background: #f6f7f9; }
 body { margin: 0; }
-main { max-width: 800px; height: 100dvh; margin: 0 auto; padding: 1rem; display: flex; flex-direction: column; }
+main { max-width: 800px; min-height: 100dvh; margin: 0 auto; padding: 1rem; display: flex; flex-direction: column; }
 h1 { margin: 0 0 .75rem; font-size: 1.4rem; }
 button, input, select { font: inherit; padding: .45rem .8rem; border: 1px solid #cfd4dc; border-radius: 6px; background: #fff; color: inherit; }
 button { cursor: pointer; }
@@ -9,8 +9,8 @@ button:disabled { opacity: .5; cursor: default; }
 .tabs { display: flex; gap: .25rem; border-bottom: 1px solid #cfd4dc; }
 .tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; }
 .tabs button[aria-selected='true'] { border-bottom-color: #512bd4; color: #512bd4; font-weight: 600; }
-section { flex: 1; min-height: 0; padding-top: .75rem; }
-.chat { height: 100%; display: flex; flex-direction: column; gap: .75rem; }
+section { padding-top: .75rem; }
+.chat { height: max(22rem, calc(100dvh - 16rem)); display: flex; flex-direction: column; gap: .75rem; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .toolbar select { flex: 1; min-width: 10rem; }
 .status { font-weight: 600; }
@@ -26,3 +26,11 @@ section { flex: 1; min-height: 0; padding-top: .75rem; }
 form { display: flex; gap: .5rem; }
 form input { flex: 1; min-width: 0; }
 .primary { background: #512bd4; border-color: #512bd4; color: #fff; }
+.usage { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .5rem; margin-bottom: .75rem; }
+.usage-tile { padding: .5rem .75rem; background: #fff; border: 1px solid #cfd4dc; border-radius: 8px; }
+.usage-tile small { color: #57606a; overflow-wrap: anywhere; }
+.usage-tile.high strong { color: #b91c1c; }
+.usage-head { display: flex; justify-content: space-between; }
+.usage progress { display: block; width: 100%; height: .5rem; accent-color: #512bd4; }
+.usage-tile.high progress { accent-color: #b91c1c; }
+button.link { padding: 0; border: 0; background: none; color: #512bd4; text-decoration: underline; font-size: inherit; }

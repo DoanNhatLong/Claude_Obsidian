@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Chat from './Chat'
 import { providers } from './providers'
+import UsageSummary from './UsageSummary'
 
 export default function App() {
   const [active, setActive] = useState(providers[0].id)
@@ -8,6 +9,7 @@ export default function App() {
   return (
     <main>
       <h1>Test Key</h1>
+      <UsageSummary />
       <div className="tabs" role="tablist">
         {providers.map((p) => (
           <button key={p.id} type="button" role="tab" aria-selected={p.id === active} onClick={() => setActive(p.id)}>

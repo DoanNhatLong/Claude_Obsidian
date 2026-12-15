@@ -23,6 +23,13 @@ This folder is a trial Obsidian vault used to learn how Obsidian works.
 - Report following the checklist verdict: PASS = one line, MINOR = fix + one line, FAIL = list issues and ask before re-running.
 - If the pipeline fails (missing key, rate limit, model not found), report the error and ask before writing the content yourself.
 
+### Code Tasks
+- Exception: all code in `web/` is written by Claude Code itself, never delegated. The rules below are for the learning project.
+- Delegate code with a task file: `python tools/ai_task.py tools/tasks/<task>.toml`.
+- Every step that writes, fixes or reviews code MUST list `10 Projects/Code Conventions.md` in its `inputs`. The other AIs cannot see this file or the chat.
+- Check the final code against that note. The build must pass, do not rely on the AI review alone.
+- When the user states a lasting code rule, add it to `Code Conventions.md`, not here.
+
 ### AI Log
 - `AI Log.md` records AI operations only. `tools/ai_note.py` logs every API call automatically.
 - After each review, add the decision to the latest entry (in English):

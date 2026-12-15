@@ -1,3 +1,5 @@
+import { notifyUsageChanged, recordRateLimit } from './usage'
+
 export interface Message {
   role: 'user' | 'assistant'
   content: string
@@ -6,10 +8,12 @@ export interface Message {
 // Speech and moderation models cannot be used for chat.
 const NON_CHAT_MODEL = /whisper|orpheus|guard/i
 
-async function request<T>(url: string, body?: unknown): Promise<T> {
+async function request<T>(url: string, body?: unknown, onHeaders?: (headers: Headers) => void): Promise<T> {
   const response = await fetch(url, body
     ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
     : undefined)
+  // Also runs for errors: a 429 reply still reports the limits.
+  onHeaders?.(response.headers)
   const text = await response.text()
   if (!response.ok) {
     let detail = text
@@ -39,9 +43,14 @@ export async function listModels(basePath: string, keyCheckPath?: string, modelP
 }
 
 export async function sendChat(basePath: string, model: string, messages: Message[]): Promise<string> {
-  const reply = await request<{ choices: { message: { content: string | null } }[] }>(
-    `${basePath}/chat/completions`,
-    { model, messages },
-  )
-  return reply.choices[0]?.message.content || '(empty reply)'
+  try {
+    const reply = await request<{ choices: { message: { content: string | null } }[] }>(
+      `${basePath}/chat/completions`,
+      { model, messages },
+      (headers) => recordRateLimit(model, headers),
+    )
+    return reply.choices[0]?.message.content || '(empty reply)'
+  } finally {
+    notifyUsageChanged()
+  }
 }
