@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn .NET</title>
+<style>
+  :root {
+    --accent: #512bd4;
+    --accent-hover: #3e1fa0;
+    --bg: #ffffff;
+    --text: #1a1a2e;
+    --muted: #4a4a68;
+    --border: #d0d0e0;
+    --code-bg: #f5f5fa;
+    --focus: #512bd4;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--bg);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus, button:focus, input:focus, summary:focus {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  /* Sticky navigation */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 1rem;
+  }
+  .nav-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-link {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 0.9rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .nav-link:hover { background: var(--code-bg); text-decoration: none; }
+  /* Header */
+  header {
+    padding: 2rem 1rem;
+    text-align: center;
+    background: linear-gradient(180deg, var(--code-bg) 0%, var(--bg) 100%);
+  }
+  header h1 { margin: 0 0 0.5rem; font-size: 2rem; }
+  header p { max-width: 600px; margin: 0 auto 1rem; color: var(--muted); }
+  .btn {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: var(--accent-hover); }
+  /* Main content */
+  main { max-width: 900px; margin: 0 auto; padding: 1rem; }
+  section { margin-bottom: 3rem; }
+  h2 { font-size: 1.5rem; margin-top: 0; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 1.2rem; margin-top: 1.5rem; }
+  ul, ol { padding-left: 1.5rem; }
+  li { margin-bottom: 0.5rem; }
+  p { margin: 0.75rem 0; }
+  /* Learning path */
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-label { display: flex; justify-content: space-between; margin-bottom: 0.25rem; font-weight: 600; }
+  .progress-bar {
+    height: 10px;
+    background: var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+  .stage-list { list-style: none; padding: 0; }
+  .stage-item {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: var(--bg);
+  }
+  .stage-header { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+  .stage-number { font-weight: 700; color: var(--accent); font-size: 1.1rem; }
+  .stage-title { font-weight: 600; font-size: 1.1rem; }
+  .stage-goal { color: var(--muted); font-size: 0.95rem; margin: 0.25rem 0; }
+  .stage-topics { color: var(--muted); font-size: 0.95rem; margin: 0.25rem 0; }
+  .stage-exercise { font-style: italic; color: var(--text); }
+  .stage-done {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+  }
+  .stage-done input { width: 18px; height: 18px; accent-color: var(--accent); }
+  /* Code blocks */
+  .code-block { margin: 1rem 0; border-radius: 6px; overflow: hidden; background: var(--code-bg); }
+  .code-block-header { padding: 0.5rem 0.75rem; background: var(--border); }
+  .copy-btn {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8rem;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+  .copy-btn:hover { opacity: 1; }
+  .copy-btn.copied { background: #2e7d32; }
+  .code-block pre { margin: 0; padding: 1rem; overflow-x: auto; }
+  .code-block code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 0.9rem; line-height: 1.5; }
+  /* FAQ */
+  details { border: 1px solid var(--border); border-radius: 6px; margin-bottom: 0.75rem; background: var(--bg); }
+  summary { padding: 0.75rem 1rem; cursor: pointer; font-weight: 600; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "+"; margin-right: 0.5rem; font-weight: bold; }
+  details[open] summary::before { content: "−"; }
+  details > *:not(summary) { padding: 0 1rem 1rem; color: var(--muted); }
+  /* Links list */
+  .link-list { list-style: none; padding: 0; }
+  .link-list li { margin-bottom: 0.5rem; }
+  .link-list a { font-weight: 500; }
+  /* Footer */
+  footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--border); }
+  /* Responsive */
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.6rem; }
+    .stage-done { margin-left: 0; margin-top: 0.5rem; }
+  }
+</style>
+</head>
+<body>
+<nav aria-label="Main navigation">
+  <div class="nav-inner">
+    <a class="nav-link" href="#what-is-dotnet">What is .NET</a>
+    <a class="nav-link" href="#what-you-can-build">What you can build</a>
+    <a class="nav-link" href="#learning-path">Learning path</a>
+    <a class="nav-link" href="#your-first-program">Your first program</a>
+    <a class="nav-link" href="#common-beginner-questions">FAQ</a>
+    <a class="nav-link" href="#where-to-go-next">Where to go next</a>
+  </div>
+</nav>
+
+<header>
+  <h1>Learn .NET</h1>
+  <p>.NET is a free, open‑source platform for building many kinds of software.</p>
+  <button class="btn" onclick="document.getElementById('learning-path').scrollIntoView({behavior:'smooth'})">Start Learning Path</button>
+</header>
+
+<main>
+  <section id="what-is-dotnet">
+    <h2>What is .NET</h2>
+    <p><strong>C#</strong> is the main language you will write in.</p>
+    <p>The <strong>runtime</strong> (also called the CLR) runs your compiled code, manages memory, and provides services like garbage collection.</p>
+    <p>The <strong>Base Class Library (BCL)</strong> supplies ready‑made types for strings, collections, file I/O, networking, etc.</p>
+    <p>The <strong>SDK</strong> contains the compiler, tools, and templates you need to create, build, and publish .NET apps.</p>
+    <p>All of these pieces work together: you write C# code, the SDK compiles it to an assembly, the CLR executes it, and the BCL gives you the building blocks.</p>
+  </section>
+
+  <section id="what-you-can-build">
+    <h2>What you can build</h2>
+    <ul>
+      <li><strong>Console apps</strong> – simple command-line tools created with the console template.</li>
+      <li><strong>Desktop apps</strong> – Windows Forms or WPF applications for rich UI.</li>
+      <li><strong>Web apps</strong> – ASP.NET Core sites that run on any OS.</li>
+      <li><strong>Mobile apps</strong> – .NET MAUI apps for iOS and Android.</li>
+      <li><strong>Cloud services</strong> – Azure Functions or minimal APIs for serverless workloads.</li>
+    </ul>
+  </section>
+
+  <section id="learning-path">
+    <h2>Learning path</h2>
+    <p>Follow the stages in order; each builds on the previous one.</p>
+    <div class="progress-wrap" aria-live="polite">
+      <div class="progress-label">
+        <span>Progress</span>
+        <span id="progress-text">0 of 6 done</span>
+      </div>
+      <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </div>
+    <ol class="stage-list" id="stage-list">
+      <!-- Stages inserted by JS -->
+    </ol>
+  </section>
+
+  <section id="your-first-program">
+    <h2>Your first program</h2>
+    <p>Download the SDK from https://dotnet.microsoft.com/download.</p>
+
+    <h3>Step (a): create the project and change to its directory</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <button class="copy-btn" data-copy-target="#code-step-a" aria-label="Copy bash commands">Copy</button>
+      </div>
+      <pre id="code-step-a"><code>dotnet new console -n HelloDotNet
+cd HelloDotNet</code></pre>
+    </div>
+
+    <h3>Step (b): open <code>Program.cs</code> and replace its content with the following code</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <button class="copy-btn" data-copy-target="#code-step-b" aria-label="Copy C# code">Copy</button>
+      </div>
+      <pre id="code-step-b"><code>// Program.cs
+Console.WriteLine("Hello, .NET world!");</code></pre>
+    </div>
+
+    <h3>Step (c): run the program</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <button class="copy-btn" data-copy-target="#code-step-c" aria-label="Copy bash command">Copy</button>
+      </div>
+      <pre id="code-step-c"><code>dotnet run</code></pre>
+    </div>
+
+    <h3>Output</h3>
+    <div class="code-block">
+      <pre id="code-output"><code>Hello, .NET world!</code></pre>
+    </div>
+
+    <p>That's all the code needed to see something on the screen.</p>
+  </section>
+
+  <section id="common-beginner-questions">
+    <h2>Common beginner questions</h2>
+    <details>
+      <summary>Do I need Visual Studio?</summary>
+      <p>No. The .NET SDK works from any command line, and you can edit code in VS Code, Vim, or any text editor.</p>
+    </details>
+    <details>
+      <summary>What's the difference between .NET and .NET Framework?</summary>
+      <p>.NET (the current, cross‑platform runtime) runs on Windows, macOS, and Linux. .NET Framework is Windows‑only and is no longer receiving new features.</p>
+    </details>
+    <details>
+      <summary>Is C# the only language?</summary>
+      <p>No. .NET also supports F#, Visual Basic, and other languages, but C# is the most widely used for beginners.</p>
+    </details>
+    <details>
+      <summary>How do I add external libraries?</summary>
+      <p>Use the NuGet package manager with <code>dotnet add package &lt;PackageName&gt;</code>; the SDK resolves and restores them automatically.</p>
+    </details>
+  </section>
+
+  <section id="where-to-go-next">
+    <h2>Where to go next</h2>
+    <ul class="link-list">
+      <li><a href="https://dotnet.microsoft.com/download" target="_blank" rel="noopener">Download the SDK and try more tutorials</a></li>
+      <li><a href="https://learn.microsoft.com/dotnet/" target="_blank" rel="noopener">Deep dive into documentation and samples</a></li>
+      <li><a href="https://learn.microsoft.com/dotnet/csharp/" target="_blank" rel="noopener">Explore C# language features and best practices</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Learn .NET &mdash; a beginner's guide</p>
+</footer>
+
+<script>
+  // Learning path data
+  const stages = [
+    {
+      number: 1,
+      title: "Basics",
+      goal: "Write and run a simple program",
+      topics: "C# syntax, variables, Console.WriteLine, project structure",
+      exercise: "Create a program that prints your name."
+    },
+    {
+      number: 2,
+      title: "Control flow",
+      goal: "Make decisions and repeat actions",
+      topics: "if/else, switch, loops, methods",
+      exercise: "Build a number‑guessing game that runs in the console."
+    },
+    {
+      number: 3,
+      title: "Data handling",
+      goal: "Store and manipulate collections",
+      topics: "Arrays, lists, dictionaries, LINQ basics",
+      exercise: "Read a list of words and output them in alphabetical order."
+    },
+    {
+      number: 4,
+      title: "Object‑oriented",
+      goal: "Model real‑world concepts",
+      topics: "Classes, objects, inheritance, interfaces",
+      exercise: "Define a Car class with properties and a method that prints its details."
+    },
+    {
+      number: 5,
+      title: "Project structure",
+      goal: "Organize larger code bases",
+      topics: "Namespaces, multiple files, NuGet packages",
+      exercise: "Add a NuGet package (e.g., Newtonsoft.Json) and serialize an object."
+    },
+    {
+      number: 6,
+      title: "First web API",
+      goal: "Expose data over HTTP",
+      topics: "ASP.NET Core minimal API, routing, dependency injection, testing with curl",
+      exercise: "Create a tiny API that returns a JSON list of books."
+    }
+  ];
+
+  const STORAGE_KEY = 'dotnetLearningPathProgress';
+  let done = [];
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        done = JSON.parse(raw);
+        if (!Array.isArray(done) || done.length !== stages.length) done = [];
+      }
+    } catch (e) {
+      done = [];
+    }
+    // Ensure array length
+    while (done.length < stages.length) done.push(false);
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(done));
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  function renderStages() {
+    const list = document.getElementById('stage-list');
+    list.innerHTML = '';
+    stages.forEach((stage, idx) => {
+      const li = document.createElement('li');
+      li.className = 'stage-item';
+      li.innerHTML = `
+        <div class="stage-header">
+          <span class="stage-number">${stage.number}.</span>
+          <span class="stage-title">${stage.title}</span>
+          <label class="stage-done">
+            <input type="checkbox" ${done[idx] ? 'checked' : ''} data-index="${idx}">
+            <span>Mark as done</span>
+          </label>
+        </div>
+        <div class="stage-goal"><strong>Goal:</strong> ${stage.goal}</div>
+        <div class="stage-topics"><strong>Topics:</strong> ${stage.topics}</div>
+        <div class="stage-exercise"><strong>Exercise:</strong> ${stage.exercise}</div>
+      `;
+      list.appendChild(li);
+    });
+    updateProgressUI();
+    // Attach listeners
+    list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', e => {
+        const i = parseInt(e.target.dataset.index, 10);
+        done[i] = e.target.checked;
+        saveProgress();
+        updateProgressUI();
+      });
+    });
+  }
+
+  function updateProgressUI() {
+    const count = done.filter(Boolean).length;
+    const total = stages.length;
+    const pct = (count / total) * 100;
+    document.getElementById('progress-text').textContent = `${count} of ${total} done`;
+    const fill = document.getElementById('progress-fill');
+    fill.style.width = `${pct}%`;
+    fill.parentElement.setAttribute('aria-valuenow', pct.toFixed(0));
+  }
+
+  // Copy code functionality
+  function setupCopyButtons() {
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.copyTarget;
+        const codeEl = document.querySelector(targetId);
+        if (!codeEl) return;
+        const text = codeEl.textContent;
+        navigator.clipboard.writeText(text).then(() => {
+          btn.classList.add('copied');
+          btn.textContent = 'Copied!';
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.textContent = 'Copy';
+          }, 2000);
+        }).catch(() => {
+          btn.textContent = 'Failed';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+        });
+      });
+    });
+  }
+
+  // Init
+  loadProgress();
+  renderStages();
+  setupCopyButtons();
+</script>
+</body>
+</html>

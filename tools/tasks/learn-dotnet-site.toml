@@ -1,0 +1,68 @@
+title = "Project: Learn DotNet intro site"
+request = "Static website that introduces .NET to a beginner and shows what to learn first"
+output = "[[Learn DotNet]], `learn-dotnet/index.html`"
+
+[[steps]]
+ai = "groq"
+task = "Write content"
+save = "10 Projects/Learn DotNet.md"
+prompt = """
+Write the content for a one-page website that introduces .NET to a complete beginner. English only, plain words, under 700 words.
+Output raw Markdown, starting with exactly this frontmatter:
+---
+type: project
+status: active
+created: 2026-12-15
+tags: [project, dotnet]
+---
+Then "# Learn DotNet" and these sections, in this order:
+## What is .NET - what it is; how C#, the runtime (CLR), the base class library and the SDK relate.
+## What you can build - 5 app types, one line each, naming the .NET technology.
+## Learning path - 6 ordered stages from zero to a first web API. For each: goal, 3-4 topics, and one small practice exercise.
+## Your first program - exact terminal commands to create and run a console app, and the C# code of Program.cs using top-level statements. Say what the output is.
+## Common beginner questions - 4 short questions and answers (include .NET vs .NET Framework).
+## Where to go next - 3 links.
+Rules: do not state version numbers, say "the current LTS release" instead. Only use these URLs:
+https://dotnet.microsoft.com/download , https://learn.microsoft.com/dotnet/ , https://learn.microsoft.com/dotnet/csharp/
+"""
+
+[[steps]]
+ai = "openrouter"
+task = "Build page"
+save = "learn-dotnet/index.html"
+inputs = ["10 Projects/Learn DotNet.md"]
+prompt = """
+Build a single static HTML file from the content file below. Use all of its content, do not invent facts, ignore the YAML frontmatter.
+Requirements:
+- One self-contained index.html: CSS in <style>, vanilla JS in <script>. No frameworks, CDNs, external fonts or images.
+- Audience: a beginner learning .NET. Calm, readable page; accent color #512bd4; system font; body text at least 16px; strong contrast.
+- Sticky top navigation linking to the sections; header with a short intro and one button that jumps to the learning path.
+- The learning path is the main part: 6 numbered stages, each with a "Mark as done" checkbox. Save progress in localStorage (wrapped in try/catch) and show "X of 6 done" with a progress bar.
+- Code blocks have a Copy button that gives feedback.
+- FAQ uses <details>/<summary>.
+- Semantic HTML, labels for controls, visible focus, responsive down to 360px without horizontal page scrolling.
+- No emoji, no fake testimonials or statistics. Escape < and > inside code blocks.
+Output only the complete HTML document.
+"""
+
+[[steps]]
+ai = "gemini"
+task = "Review page"
+save = ".ai/learn-dotnet-review.md"
+inputs = ["10 Projects/Learn DotNet.md", "learn-dotnet/index.html"]
+prompt = """
+Review the HTML page against the content file. Look for: wrong or missing .NET facts, missing content, JavaScript bugs,
+broken anchors, accessibility problems, layout problems at 360px width, C# code or commands that would not work.
+Output a numbered Markdown list, most serious first, maximum 8 items. For each: the problem, where it is, the exact fix.
+Report only real problems you can point to in the code. If there are none, output "No issues".
+"""
+
+[[steps]]
+ai = "openrouter"
+task = "Fix review issues"
+save = "learn-dotnet/index.html"
+inputs = [".ai/learn-dotnet-review.md", "learn-dotnet/index.html"]
+prompt = """
+Apply the review to the HTML page. Skip a review item if it is wrong. Change nothing else and keep all content.
+Output only the complete corrected HTML document.
+"""

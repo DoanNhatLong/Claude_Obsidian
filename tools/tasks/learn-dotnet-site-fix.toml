@@ -1,0 +1,32 @@
+title = "Project: Learn DotNet intro site (fix round)"
+request = "Fix the problems Claude found in the final check"
+output = "[[Learn DotNet]], `learn-dotnet/index.html`"
+
+[[steps]]
+ai = "groq"
+task = "Fix content"
+save = "10 Projects/Learn DotNet.md"
+inputs = ["10 Projects/Learn DotNet.md"]
+prompt = """
+Correct this Markdown file. Apply exactly these changes and keep everything else, including the frontmatter:
+1. "Your first program": `dotnet new console` generates a Program.cs that prints "Hello, World!", so the current steps show the wrong output. Reorder into: (a) create the project and cd into it, (b) open Program.cs and replace its content with the C# code shown, (c) run `dotnet run`, (d) output. Use separate code blocks for (a) and (c). Put the SDK download link in normal text before step (a), not as comments inside the code block.
+2. Mobile apps: Xamarin is retired. Write ".NET MAUI apps for iOS and Android".
+3. Console apps: there is no product called ".NET Console". Write "simple command-line tools created with the console template".
+4. Remove the keycap emoji in the learning path table, use plain numbers.
+Output only the full corrected Markdown file.
+"""
+
+[[steps]]
+ai = "openrouter"
+task = "Fix page"
+save = "learn-dotnet/index.html"
+inputs = ["10 Projects/Learn DotNet.md", "learn-dotnet/index.html"]
+prompt = """
+Update the HTML page. Apply exactly these changes and keep everything else:
+1. Make "What you can build" and "Your first program" match the updated content file (steps a, b, c, d, each code block with its own Copy button and a correct unique target id).
+2. The Output block needs no Copy button: remove it there.
+3. On narrow screens the Copy button covers the code. Place the button in its own row above the code, inside the code block container, so it never overlaps.
+4. On narrow screens the first navigation link must be visible at scroll position 0 and the rest reachable by swiping: no centered justify-content on an overflowing flex row, links must not shrink.
+5. In each learning stage add visible labels "Topics:" and "Exercise:" in the same style as "Goal:".
+Output only the complete corrected HTML document.
+"""
