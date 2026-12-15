@@ -1,0 +1,82 @@
+title = "Project: Learn DotNet stage page and Basics lesson"
+request = "Clicking anywhere on a stage card opens that stage in its own component; stage 1 Basics gets a real lesson"
+output = "[[Learn DotNet]], `learn-dotnet/`"
+
+[[steps]]
+ai = "groq"
+task = "Write Basics lesson"
+save = "learn-dotnet/src/lessons.ts"
+inputs = ["10 Projects/Code Conventions.md"]
+prompt = """
+Write lessons.ts, a TypeScript data file with the lesson for stage 1 "Basics" of a .NET course for complete beginners. Output only the code.
+Export exactly:
+export interface LessonSection { title: string; paragraphs: string[]; code: string; output: string }
+export interface Lesson { sections: LessonSection[]; exercise: { task: string; hints: string[]; solution: string; output: string } }
+export const lessons: Record<number, Lesson> = { 1: {...} }   // key is the stage number
+Sections, in this order: "Project structure" (what HelloDotNet.csproj, Program.cs, bin and obj are; code is the one-line hello program), "Writing to the console" (Console.WriteLine and Console.Write), "C# syntax basics" (statements, semicolons, comments, case sensitivity), "Variables and types" (string, int, double, bool, var), "Putting values into text" (string interpolation).
+Each section: 2 to 4 short paragraphs in plain words, then one example.
+Exercise: a program that stores your name and age in variables and prints a greeting with both. 2 or 3 hints.
+Rules: every code and solution value is a complete Program.cs using top-level statements that compiles without warnings and needs no input. output is exactly what that program prints. Do not print double values with decimals (the decimal separator depends on the computer). Use String.raw template literals for code, and \\${ is NOT allowed: C# interpolation looks like {name}, which needs no escaping. Paragraphs are plain text without Markdown.
+"""
+
+[[steps]]
+ai = "openrouter"
+task = "Write StagePage"
+save = "learn-dotnet/src/components/StagePage.tsx"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/content.ts", "learn-dotnet/src/lessons.ts", "learn-dotnet/src/components/CodeBlock.tsx"]
+prompt = """
+Write StagePage.tsx: export default function StagePage({ number }: { number: number }). React 19, TypeScript strict. number is 1-based and always valid.
+Import stages from '../content', lessons from '../lessons', CodeBlock from './CodeBlock'.
+Markup, all inside <main className="stage-page">:
+- <a href="#path">Back to learning path</a>
+- <p className="stage-count">Stage {number} of {total}</p>, <h1>{title}</h1>, then <p> lines with <strong>Goal:</strong> and <strong>Topics:</strong>
+- If lessons[number] exists (type it as Lesson | undefined): one <section> per lesson section with h2, its paragraphs, a CodeBlock (label is the section title + " example"), then <p className="output-label">Output</p> and <pre className="output">. Then <section className="exercise"> with h2 "Exercise", the task, hints as <ul>, and <details><summary>Show solution</summary> containing a CodeBlock and the output.
+- If there is no lesson: the stage's exercise text and <p className="notice">The detailed lesson for this stage is not written yet.</p>
+- <nav className="stage-nav" aria-label="Stages"> with links to the previous and next stage when they exist: href "#stage-N", text "Previous: title" / "Next: title".
+Output only the code.
+"""
+
+[[steps]]
+ai = "groq"
+task = "Split out HomePage"
+save = "learn-dotnet/src/components/HomePage.tsx"
+inputs = ["learn-dotnet/src/App.tsx"]
+prompt = """
+This file will move from src/App.tsx to src/components/HomePage.tsx. Rename the component to HomePage (default export) and fix the relative imports: './content' becomes '../content', './components/X' becomes './X'. Change nothing else. Output only the code.
+"""
+
+[[steps]]
+ai = "groq"
+task = "Write App routing"
+save = "learn-dotnet/src/App.tsx"
+inputs = ["10 Projects/Code Conventions.md"]
+prompt = """
+Write src/App.tsx, React 19 + TypeScript strict, default export function App(). It switches between two pages using the URL hash, without any router library.
+- Imports: useEffect, useState from 'react'; HomePage from './components/HomePage'; StagePage from './components/StagePage' (prop number: number); stages from './content'; './stages.css'.
+- A helper getStageNumber(hash: string): number | null returns N for "#stage-N" when N is between 1 and stages.length, otherwise null.
+- State holds window.location.hash, updated by a 'hashchange' listener that is removed on cleanup.
+- An effect that runs when the hash changes: on a stage page call window.scrollTo(0, 0); on the home page, if the hash is not empty, call document.getElementById(hash.slice(1))?.scrollIntoView().
+- Render <StagePage key={n} number={n} /> when there is a stage number, otherwise <HomePage />.
+Output only the code.
+"""
+
+[[steps]]
+ai = "groq"
+task = "Make cards clickable"
+save = "learn-dotnet/src/components/LearningPath.tsx"
+inputs = ["learn-dotnet/src/components/LearningPath.tsx"]
+prompt = """
+Change only the h3 of each stage: its title text must be wrapped in <a className="stage-link" href={"#stage-" + (index + 1)}>title</a>, using the existing index variable name. CSS will stretch this link over the whole card, so do not add onClick handlers. Keep everything else the same. Output only the full code.
+"""
+
+[[steps]]
+ai = "gemini"
+task = "Write stage styles"
+save = "learn-dotnet/src/stages.css"
+inputs = ["learn-dotnet/src/index.css", "learn-dotnet/src/components/StagePage.tsx", "learn-dotnet/src/components/LearningPath.tsx"]
+prompt = """
+Write stages.css, loaded together with the existing index.css. Contain only new rules, reuse the same colors and spacing, and do not repeat or override unrelated rules.
+1. Clickable stage card: li.stage is position: relative; .stage-link inherits color, has no underline, and its ::after covers the whole card (content "", position absolute, inset 0, same border radius). The checkbox label inside .stage-header has position: relative and z-index: 1 so it stays clickable above the link. The card gets an accent border on hover, and a visible outline on the card when .stage-link has :focus-visible.
+2. Stage page (.stage-page and the classes in StagePage.tsx): same centered max-width and side padding as the home page content, top padding, .stage-count small and muted, .output-label small and bold, .notice and .exercise as light boxes with an accent left border, .stage-nav as a wrapping flex row with the links at both ends, readable at 360px with no horizontal page scroll.
+Output only the CSS.
+"""

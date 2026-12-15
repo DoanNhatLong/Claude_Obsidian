@@ -64,6 +64,8 @@ def call_openai_compatible(base_url: str, key: str, model: str, prompt: str) -> 
         {"model": model, "messages": [{"role": "user", "content": prompt}]},
         {"Authorization": f"Bearer {key}"},
     )
+    if data["choices"][0].get("finish_reason") == "length":
+        raise RuntimeError("The answer was cut off: output limit reached")
     return data["choices"][0]["message"]["content"], data.get("usage", {}).get("total_tokens", 0)
 
 
@@ -89,6 +91,8 @@ def call_gemini(env: dict, prompt: str) -> tuple[str, int]:
         {"contents": [{"parts": [{"text": prompt}]}]},
         {"x-goog-api-key": env["GEMINI_API_KEY"]},
     )
+    if data["candidates"][0].get("finishReason") == "MAX_TOKENS":
+        raise RuntimeError("The answer was cut off: output limit reached")
     tokens = data.get("usageMetadata", {}).get("totalTokenCount", 0)
     return data["candidates"][0]["content"]["parts"][0]["text"], tokens
 

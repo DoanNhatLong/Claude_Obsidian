@@ -1,0 +1,28 @@
+title = "Project: Learn DotNet stage page and Basics lesson (fix round)"
+request = "Fix the problems Claude found in the build, the browser check and the lesson text"
+output = "[[Learn DotNet]], `learn-dotnet/`"
+
+[[steps]]
+ai = "groq"
+task = "Fix App"
+save = "learn-dotnet/src/App.tsx"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/App.tsx"]
+prompt = """
+The build fails with: src/App.tsx(14,32): error TS2503: Cannot find namespace 'JSX'.
+Remove the return type annotation of App. Change nothing else. Output only the full code.
+"""
+
+[[steps]]
+ai = "groq"
+task = "Fix Basics lesson"
+save = "learn-dotnet/src/lessons.ts"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/lessons.ts"]
+prompt = """
+Fix this file. Keep the structure, the interfaces and everything not mentioned:
+1. Remove every Markdown asterisk around words in paragraphs, hints and task (write Program.cs, not *Program.cs*). Keep the real comment marks /* and */ in the syntax section.
+2. Project structure: the .csproj file holds settings such as the target .NET version and the packages used. The project name comes from the file name, so do not say the file contains it.
+3. C# syntax basics: the example must print something. Use a program with a single-line comment, a multi-line comment, and two variables named value and Value (int 1 and int 2) that are both printed, each on its own line. Set output to match.
+4. Variables and types: replace the "Common primitive types are:" paragraph and the four "- " paragraphs with one paragraph that explains string, int, double and bool in a sentence. Say "Every variable has a fixed type" instead of "You must declare the type". In the example, do not print height: print name, age and isStudent on three separate lines, and declare one more variable with var that is printed too. Use no unused variables, so remove height.
+5. No code or solution value may start with an empty line: put the first line of code right after the opening backtick.
+Output only the full code.
+"""

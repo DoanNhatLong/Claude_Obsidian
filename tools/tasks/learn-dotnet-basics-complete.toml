@@ -1,0 +1,16 @@
+title = "Project: Learn DotNet Basics lesson (complete the file)"
+request = "Finish lessons.ts, which was cut off before the exercise"
+output = "[[Learn DotNet]], `learn-dotnet/src/lessons.ts`"
+
+[[steps]]
+ai = "openrouter"
+task = "Complete lesson file"
+save = "learn-dotnet/src/lessons.ts"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/lessons.ts"]
+prompt = """
+lessons.ts was cut off at "exercise: {". Output the complete file: keep everything before that point exactly as it is, then finish the exercise object and close all brackets.
+Exercise: task "Store your name and age in variables and print a greeting that includes both values."; hints: "Declare a string variable for the name and an int variable for the age.", "Use string interpolation (the $ prefix) to combine the variables with the greeting text.";
+solution is a String.raw template literal, first line right after the backtick, that declares name "Charlie" and age 28 and prints Hi, Charlie! You are 28 years old. with C# interpolation; output is that printed text.
+Also, in the first paragraph of "Project structure", say that the .csproj file holds the target .NET version and the packages the project uses.
+Output only the code.
+"""

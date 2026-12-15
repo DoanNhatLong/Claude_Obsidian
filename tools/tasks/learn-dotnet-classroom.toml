@@ -1,0 +1,55 @@
+title = "Project: Learn DotNet classroom layout"
+request = "Stage pages must look completely different from the home page, so the user knows they entered the learning area"
+output = "[[Learn DotNet]], `learn-dotnet/`"
+
+[[steps]]
+ai = "openrouter"
+task = "Rewrite StagePage"
+save = "learn-dotnet/src/components/StagePage.tsx"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/components/StagePage.tsx", "learn-dotnet/src/lessons.ts"]
+prompt = """
+Rewrite StagePage.tsx as a "classroom" that shows one lesson part at a time. Keep the props, the data imports and CodeBlock. Also import '../classroom.css'. Keep number 1-based.
+Parts: one per lesson section, plus a last part "Exercise". If the stage has no lesson, the only part is "Exercise".
+State: current part index (useState, starts at 0). goTo(index) sets it, and after the new part has rendered scrolls the window to the top and moves focus to the part heading (h2 with ref and tabIndex={-1}). Do not move focus on the first render: use a ref flag that goTo sets and the effect clears.
+Markup:
+<div className="classroom">
+  <header className="class-bar">: <a className="class-exit" href="#path">Exit to learning path</a>, <h1><span className="class-stage">Stage {number} of {total}</span> {title}</h1>, <span className="class-count">Part {current + 1} of {parts}</span>
+  <progress className="class-progress" aria-label="Lesson progress" value={current + 1} max={parts} />
+  <div className="class-body">
+    <nav className="class-parts" aria-label="Lesson parts">: <p className="class-goal"><strong>Goal</strong> {goal}</p>, <ol> with one <li> per part holding <button type="button" aria-current={active ? 'step' : undefined}> with <span className="part-number">{i + 1}</span> and <span>{part title}</span>
+    <main className="class-main">
+      <article>: h2, then for a section its paragraphs, <div className="editor"><div className="editor-tab">Program.cs</div><CodeBlock/></div>, and <div className="terminal"><div className="terminal-title">Output</div><pre>{output}</pre></div>.
+      For the exercise with a lesson: task in <p className="task">, hints <ul>, <details className="solution"><summary>Show solution</summary> with the same editor and terminal blocks. Without a lesson: the stage exercise text in <p className="task"> and <p className="notice">The detailed lesson for this stage is not written yet.</p>
+      <div className="class-controls">: a "Previous" button (className "secondary", only when current > 0); on every part except the last a "Next: {next part title}" button (className "primary"); on the last part a link with className "primary" to the next stage ("Next stage: {title}", href "#stage-N") or, on the last stage, to "#path" with text "Back to learning path".
+Avoid duplicated markup for editor and terminal: use one small helper component in the same file. Output only the code.
+"""
+
+[[steps]]
+ai = "openrouter"
+task = "Write classroom styles"
+save = "learn-dotnet/src/classroom.css"
+inputs = ["learn-dotnet/src/components/StagePage.tsx", "learn-dotnet/src/components/CodeBlock.tsx", "learn-dotnet/src/index.css"]
+prompt = """
+Write classroom.css for the classroom page in StagePage.tsx. It must feel like a focused learning app, clearly different from the light marketing-style home page styled by index.css.
+index.css is also loaded and its element rules (main, h1, h2, section, pre, details, progress, button...) leak in, so start every selector with .classroom and reset what you do not want (max-width, margins, borders, padding, the "+" marker if any).
+Design:
+- .classroom: min-height 100dvh, flex column, background #f3f4f8. .class-bar: sticky top, background #1b1630, white text, one row: exit link left (light text), h1 about 1.1rem with .class-stage in a lighter violet, count on the right.
+- .class-progress: full width, 4px high, no radius, accent #8b6cff on #2c2547.
+- .class-body: CSS grid, 270px sidebar and 1fr. Sidebar .class-parts: background #241d3d, light text, fills the height, sticky under the bar; list without markers; buttons full width, left aligned, transparent, part-number in a circle; the aria-current button has background #512bd4 and white text; hover state.
+- .class-main: no card around it, article max-width 720px, centered, generous padding, h2 about 1.8rem, body text 17px, line-height 1.7.
+- .editor: dark code editor look, background #1e1e2e, text #e6e6f0, rounded, .editor-tab as a file tab; the .code-bar and .copy-btn inside match the dark look and the code is readable on dark.
+- .terminal: black background #0c0c0c, text #d4f5d4, monospace, .terminal-title small and muted but readable.
+- .task in a box with accent left border, .notice muted box, .class-controls: Previous left, primary right, big buttons, .primary works for both button and a (no underline, white on #512bd4), .secondary outlined.
+- Below 800px: one column; .class-parts becomes a horizontally scrolling row of buttons under the bar (hide .class-goal, not sticky); the bar may wrap; no horizontal page scroll at 360px (grid children need min-width: 0); pre scrolls inside itself.
+- Visible :focus-visible outlines that also show on dark backgrounds, but no outline on the focused h2. Text contrast at least 4.5:1. No animations.
+Output only the CSS.
+"""
+
+[[steps]]
+ai = "groq"
+task = "Remove old page styles"
+save = "learn-dotnet/src/stages.css"
+inputs = ["learn-dotnet/src/stages.css"]
+prompt = """
+Keep only the rules for the clickable stage card (selectors containing .stage-link, li.stage, .stage or .stage-header). Delete all rules for the old stage page: .stage-page, .stage-count, .output-label, .notice, .exercise, .stage-nav and everything nested in them. Change nothing in the rules you keep. Output only the CSS.
+"""

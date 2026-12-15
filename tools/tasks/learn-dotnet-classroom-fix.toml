@@ -1,0 +1,32 @@
+title = "Project: Learn DotNet classroom layout (fix round)"
+request = "Fix the styles and the type error Claude found in the build and browser check"
+output = "[[Learn DotNet]], `learn-dotnet/`"
+
+[[steps]]
+ai = "openrouter"
+task = "Fix classroom styles"
+save = "learn-dotnet/src/classroom.css"
+inputs = ["learn-dotnet/src/classroom.css", "learn-dotnet/src/components/StagePage.tsx"]
+prompt = """
+Fix classroom.css. A browser check showed these problems:
+1. The reset uses "all: initial; display: revert;". That kills inheritance: code loses its line breaks (white-space), text turns black on dark backgrounds, the font becomes serif. Replace both declarations with the single declaration "all: revert;". Where the browser defaults are then wrong, set them in the specific rules.
+2. h1 title text and the goal text must be light on the dark bar and sidebar. Set color explicitly.
+3. .editor pre and .terminal pre must have white-space: pre and overflow-x: auto, and inherit a readable light color; code inside pre inherits font and color.
+4. List markers show in .class-parts: it needs list-style: none with higher specificity than any later "list-style: disc" rule, which must apply only to lists inside article.
+5. The sidebar scrolls sideways: on desktop .class-parts ol and buttons must fit (width 100%, box-sizing border-box, no negative margins, white-space normal, no overflow-x).
+6. There are empty gaps between .editor-tab and .code-bar and around the code: set margin 0 on .editor .code-block, .code-bar, pre, and .terminal-title and pre. Put the tab and the copy bar directly against each other.
+7. .class-controls must line up with the article: same max-width 720px, centered, same side padding as the article, and normal margin above.
+8. In .solution, the padding for its content must not apply to the inner parts of .editor and .terminal. Use a direct child margin of 16px on .solution > .editor and .solution > .terminal.
+9. Below 800px the progress bar must be full width, directly under the .class-bar (DOM order), not inset or above it.
+Keep everything else. Output only the complete CSS.
+"""
+
+[[steps]]
+ai = "groq"
+task = "Fix StagePage types"
+save = "learn-dotnet/src/components/StagePage.tsx"
+inputs = ["learn-dotnet/src/components/StagePage.tsx"]
+prompt = """
+The build fails with: StagePage.tsx(184,83): error TS2339: Property 'title' does not exist on type 'Part'.
+Fix it by adding title: string to the 'exercise' variant of Part, setting title: 'Exercise' where exercise parts are created, and using parts[i].title everywhere instead of checking the type for the title. Also add type="button" to buttons that miss it. Change nothing else. Output only the complete code.
+"""

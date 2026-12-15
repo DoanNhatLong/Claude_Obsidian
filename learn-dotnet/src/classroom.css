@@ -1,0 +1,581 @@
+.classroom {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #f3f4f8;
+  color: #1a1a2e;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Reset leaked index.css rules */
+.classroom * {
+  box-sizing: border-box;
+}
+.classroom a {
+  color: inherit;
+  text-decoration: none;
+}
+.classroom a:hover {
+  text-decoration: none;
+}
+.classroom main,
+.classroom section,
+.classroom h1,
+.classroom h2,
+.classroom h3,
+.classroom p,
+.classroom ul,
+.classroom ol,
+.classroom li,
+.classroom pre,
+.classroom code,
+.classroom details,
+.classroom summary,
+.classroom progress,
+.classroom button,
+.classroom .code-block,
+.classroom .code-bar,
+.classroom .copy-btn,
+.classroom .output,
+.classroom .nav,
+.classroom .hero,
+.classroom .button,
+.classroom .stages,
+.classroom .stage,
+.classroom .stage-header,
+.classroom .stage-number,
+.classroom .link-list,
+.classroom footer {
+  all: revert;
+}
+.classroom h1,
+.classroom h2,
+.classroom h3,
+.classroom p,
+.classroom ul,
+.classroom ol,
+.classroom li {
+  margin: 0;
+  padding: 0;
+}
+.classroom ul,
+.classroom ol {
+  list-style: none;
+  padding-left: 0;
+}
+.classroom button {
+  font: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.classroom progress {
+  appearance: none;
+  border: none;
+  background: none;
+}
+.classroom pre {
+  margin: 0;
+  overflow: auto;
+}
+.classroom code {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+.classroom details {
+  border: none;
+  background: none;
+}
+.classroom summary {
+  list-style: none;
+  cursor: pointer;
+}
+.classroom summary::-webkit-details-marker,
+.classroom summary::before {
+  display: none;
+  content: none;
+}
+
+/* Focus visible - works on dark backgrounds */
+.classroom *:focus-visible {
+  outline: 3px solid #8b6cff;
+  outline-offset: 2px;
+}
+.classroom h2:focus-visible {
+  outline: none;
+}
+
+/* Class bar */
+.classroom .class-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #1b1630;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #2c2547;
+}
+.classroom .class-exit {
+  color: #b8b0d8;
+  font-size: 0.875rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+.classroom .class-exit:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.1);
+}
+.classroom .class-bar h1 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+}
+.classroom .class-stage {
+  color: #b8a0ff;
+  font-weight: 400;
+  margin-right: 0.5rem;
+}
+.classroom .class-count {
+  font-size: 0.875rem;
+  color: #b8b0d8;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.classroom .class-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  border-radius: 0;
+  background: #2c2547;
+  overflow: hidden;
+}
+.classroom .class-progress::-webkit-progress-bar {
+  background: #2c2547;
+}
+.classroom .class-progress::-webkit-progress-value {
+  background: #8b6cff;
+  transition: none;
+}
+.classroom .class-progress::-moz-progress-bar {
+  background: #8b6cff;
+  transition: none;
+}
+
+/* Class body grid */
+.classroom .class-body {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+/* Sidebar - parts */
+.classroom .class-parts {
+  background: #241d3d;
+  color: #e8e0f8;
+  padding: 1rem;
+  overflow-y: auto;
+  position: sticky;
+  top: 48px; /* height of class-bar + progress */
+  height: calc(100dvh - 48px);
+  border-right: 1px solid #2c2547;
+}
+.classroom .class-goal {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #3a3058;
+  color: #e8e0f8;
+}
+.classroom .class-goal strong {
+  color: #fff;
+  font-weight: 600;
+}
+.classroom .class-parts ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  white-space: normal;
+  overflow-x: hidden;
+}
+.classroom .class-parts button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  text-align: left;
+  background: transparent;
+  color: #e8e0f8;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+}
+.classroom .class-parts button:hover {
+  background: rgba(255,255,255,0.08);
+}
+.classroom .part-number {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #3a3058;
+  color: #b8a0ff;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.classroom .class-parts button[aria-current="step"] {
+  background: #512bd4;
+  color: #fff;
+}
+.classroom .class-parts button[aria-current="step"] .part-number {
+  background: #8b6cff;
+  color: #1b1630;
+}
+
+/* Main content */
+.classroom .class-main {
+  min-width: 0;
+  overflow-x: hidden;
+}
+.classroom .class-main article {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+}
+.classroom .class-main h2 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #1a1a2e;
+  line-height: 1.3;
+  margin-bottom: 1.5rem;
+}
+.classroom .class-main p {
+  font-size: 17px;
+  line-height: 1.7;
+  color: #333;
+  margin-bottom: 1rem;
+}
+.classroom .class-main ul,
+.classroom .class-main ol {
+  list-style: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+.classroom .class-main li {
+  font-size: 17px;
+  line-height: 1.7;
+  color: #333;
+  margin-bottom: 0.5rem;
+}
+
+/* Editor */
+.classroom .editor {
+  background: #1e1e2e;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 1.5rem 0;
+}
+.classroom .editor-tab {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: #28283a;
+  border-bottom: 1px solid #3a3a4a;
+  font-size: 0.8rem;
+  color: #a0a0b8;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+.classroom .editor .code-bar {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: #28283a;
+  border-bottom: 1px solid #3a3a4a;
+}
+.classroom .editor .copy-btn {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.75rem;
+  background: #3a3a5a;
+  color: #e6e6f0;
+  border: 1px solid #4a4a6a;
+  border-radius: 4px;
+  opacity: 0.9;
+}
+.classroom .editor .copy-btn:hover {
+  opacity: 1;
+  background: #4a4a6a;
+}
+.classroom .editor pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  white-space: pre;
+  color: #e6e6f0;
+}
+.classroom .editor code {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: inherit;
+  font-family: inherit;
+}
+
+/* Terminal */
+.classroom .terminal {
+  background: #0c0c0c;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 1.5rem 0;
+}
+.classroom .terminal-title {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: #141414;
+  border-bottom: 1px solid #222;
+  font-size: 0.75rem;
+  color: #8fbf8f;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.classroom .terminal pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  white-space: pre;
+  color: #d4f5d4;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+/* Task and notice */
+.classroom .task {
+  padding: 1rem 1.25rem;
+  background: #faf9fc;
+  border-left: 4px solid #512bd4;
+  border-radius: 0 8px 8px 0;
+  margin: 1.5rem 0;
+  font-size: 17px;
+  line-height: 1.7;
+  color: #1a1a2e;
+}
+.classroom .notice {
+  padding: 1rem 1.25rem;
+  background: #f5f0ff;
+  border: 1px solid #d8c8f0;
+  border-radius: 8px;
+  margin: 1.5rem 0;
+  font-size: 17px;
+  line-height: 1.7;
+  color: #4a3068;
+}
+
+/* Solution details */
+.classroom .solution {
+  margin: 1.5rem 0;
+  border: 1px solid #d8c8f0;
+  border-radius: 8px;
+  background: #faf9fc;
+  overflow: hidden;
+}
+.classroom .solution summary {
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  color: #512bd4;
+  background: #f3edfc;
+  border-bottom: 1px solid #d8c8f0;
+}
+.classroom .solution[open] summary {
+  border-bottom: 1px solid #d8c8f0;
+}
+.classroom .solution > *:not(summary) {
+  padding: 1rem;
+}
+.classroom .solution > .editor,
+.classroom .solution > .terminal {
+  margin: 16px;
+}
+
+/* Controls */
+.classroom .class-controls {
+  max-width: 720px;
+  margin: 2.5rem auto 0;
+  padding: 1.5rem 1.5rem 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.classroom .class-controls .primary,
+.classroom .class-controls .secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.classroom .class-controls .primary {
+  background: #512bd4;
+  color: #fff;
+  border: none;
+}
+.classroom .class-controls .primary:hover {
+  background: #3e1fa0;
+  text-decoration: none;
+}
+.classroom .class-controls .secondary {
+  background: transparent;
+  color: #512bd4;
+  border: 2px solid #512bd4;
+}
+.classroom .class-controls .secondary:hover {
+  background: #f3edfc;
+  text-decoration: none;
+}
+
+/* CodeBlock inside classroom */
+.classroom .code-block {
+  margin: 1.5rem 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1e1e2e;
+}
+.classroom .code-bar {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: #28283a;
+  border-bottom: 1px solid #3a3a4a;
+}
+.classroom .copy-btn {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.75rem;
+  background: #3a3a5a;
+  color: #e6e6f0;
+  border: 1px solid #4a4a6a;
+  border-radius: 4px;
+  opacity: 0.9;
+}
+.classroom .copy-btn:hover {
+  opacity: 1;
+  background: #4a4a6a;
+}
+.classroom .code-block pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  white-space: pre;
+}
+.classroom .code-block code {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #e6e6f0;
+}
+
+/* Responsive: below 800px */
+@media (max-width: 800px) {
+  .classroom .class-body {
+    grid-template-columns: 1fr;
+  }
+  .classroom .class-parts {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid #2c2547;
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .classroom .class-goal {
+    display: none;
+  }
+  .classroom .class-parts ol {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+    width: auto;
+    white-space: nowrap;
+  }
+  .classroom .class-parts li {
+    flex-shrink: 0;
+  }
+  .classroom .class-parts button {
+    white-space: nowrap;
+    padding: 0.5rem 0.75rem;
+    width: auto;
+  }
+  .classroom .class-main article {
+    padding: 1.5rem 1rem 2.5rem;
+  }
+  .classroom .class-main h2 {
+    font-size: 1.5rem;
+  }
+  .classroom .class-bar {
+    padding: 0.75rem 1rem;
+  }
+  .classroom .class-bar h1 {
+    order: 3;
+    flex-basis: 100%;
+    margin-top: 0.5rem;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+  }
+  .classroom .class-count {
+    order: 2;
+  }
+  .classroom .class-exit {
+    order: 1;
+  }
+  .classroom .class-progress {
+    position: static;
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+}
+
+/* Prevent horizontal scroll at 360px */
+@media (max-width: 360px) {
+  .classroom .class-main article {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  .classroom .editor pre,
+  .classroom .terminal pre,
+  .classroom .code-block pre {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  .classroom .class-controls .primary,
+  .classroom .class-controls .secondary {
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+  }
+}
