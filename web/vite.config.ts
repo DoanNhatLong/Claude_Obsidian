@@ -14,6 +14,8 @@ export default defineConfig(({ mode }) => {
     envDir: vaultRoot,
     define: {
       __GROQ_MODEL__: JSON.stringify(env.GROQ_MODEL ?? ''),
+      __GEMINI_MODEL__: JSON.stringify(env.GEMINI_MODEL ?? ''),
+      __OPENROUTER_MODEL__: JSON.stringify(env.OPENROUTER_MODEL ?? ''),
     },
     server: {
       port: 5174,
@@ -25,6 +27,18 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           rewrite: (path) => path.replace('/api/groq', '/openai/v1'),
           headers: { Authorization: `Bearer ${env.GROQ_API_KEY ?? ''}` },
+        },
+        '/api/gemini': {
+          target: 'https://generativelanguage.googleapis.com',
+          changeOrigin: true,
+          rewrite: (path) => path.replace('/api/gemini', '/v1beta/openai'),
+          headers: { Authorization: `Bearer ${env.GEMINI_API_KEY ?? ''}` },
+        },
+        '/api/openrouter': {
+          target: 'https://openrouter.ai',
+          changeOrigin: true,
+          rewrite: (path) => path.replace('/api/openrouter', '/api/v1'),
+          headers: { Authorization: `Bearer ${env.OPENROUTER_API_KEY ?? ''}` },
         },
       },
     },

@@ -5,6 +5,8 @@ interface Props {
   label: string
   basePath: string
   defaultModel?: string
+  keyCheckPath?: string
+  modelPattern?: RegExp
 }
 
 type KeyStatus = 'checking' | 'ok' | 'error'
@@ -17,7 +19,7 @@ const STATUS_TEXT: Record<KeyStatus, string> = {
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
-export default function Chat({ label, basePath, defaultModel = '' }: Props) {
+export default function Chat({ label, basePath, defaultModel = '', keyCheckPath, modelPattern }: Props) {
   const [status, setStatus] = useState<KeyStatus>('checking')
   const [models, setModels] = useState<string[]>([])
   const [model, setModel] = useState(defaultModel)
@@ -31,7 +33,7 @@ export default function Chat({ label, basePath, defaultModel = '' }: Props) {
     setStatus('checking')
     setError('')
     try {
-      const available = await listModels(basePath)
+      const available = await listModels(basePath, keyCheckPath, modelPattern)
       setModels(available)
       setModel((current) => (available.includes(current) ? current : available[0] ?? ''))
       setStatus('ok')
@@ -39,7 +41,7 @@ export default function Chat({ label, basePath, defaultModel = '' }: Props) {
       setStatus('error')
       setError(errorText(e))
     }
-  }, [basePath])
+  }, [basePath, keyCheckPath, modelPattern])
 
   useEffect(() => { void checkKey() }, [checkKey])
   useEffect(() => { bottomRef.current?.scrollIntoView({ block: 'nearest' }) }, [messages, sending, error])

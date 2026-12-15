@@ -23,6 +23,13 @@ This folder is a trial Obsidian vault used to learn how Obsidian works.
 - Report following the checklist verdict: PASS = one line, MINOR = fix + one line, FAIL = list issues and ask before re-running.
 - If the pipeline fails (missing key, rate limit, model not found), report the error and ask before writing the content yourself.
 
+### AI Log
+- `AI Log.md` records AI operations only. `tools/ai_note.py` logs every API call automatically.
+- After each review, add the decision to the latest entry (in English):
+  `python tools/ai_log.py --verdict PASS|MINOR|FAIL --chosen "<whose version was kept and why>" --edits "<what Claude changed>"`
+- If APIs are called outside `tools/ai_note.py` for a user request, log them with `log_calls` from `tools/ai_log.py`.
+- The log is append-only: never rewrite old entries. Do not read the whole file, only the tail when needed.
+
 ### Exceptions: Claude writes directly (no delegation)
 Important notes are written by Claude Code itself, never by the pipeline:
 - The user marks the request as important/special (e.g. "quan trọng", "đặc biệt", "Claude tự viết").

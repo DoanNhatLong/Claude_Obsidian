@@ -9,6 +9,7 @@ tags: [home]
 - [[Clean Architecture]] ← root of the .NET knowledge map
 - [[Project Ticket]]
 - [[AI Workflow]]
+- [[AI Log]] ← what each AI did
 
 ## Folders
 | Folder | Purpose |
