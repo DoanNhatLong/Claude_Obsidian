@@ -1,0 +1,52 @@
+title = "Project: Learn DotNet stage 3 Data handling (fix round)"
+request = "Rewrite the lesson in simpler words and repair the challenge answers"
+output = "[[Learn DotNet]], `learn-dotnet/src/stages/`"
+
+[[steps]]
+ai = "openrouter"
+task = "Simplify the lesson"
+save = "learn-dotnet/src/stages/dataHandling.ts"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/stages/dataHandling.ts"]
+prompt = '''
+Rewrite this lesson for a complete beginner. Keep the exports, the data structure, the section order and the exercise task.
+1. Code: a new console project already gives access to Console, List, Dictionary and LINQ, so use the short names: Console.WriteLine, List<string>, Dictionary<string, int>. Never write System. in front of them. Call LINQ as numbers.Where(n => n > 3), numbers.Select(...), words.OrderBy(w => w).
+2. Declare every variable with its real type, not var, except for LINQ results. Use braces for every foreach.
+3. Text: short everyday sentences. Do not use these words: generic, T, TKey, IEnumerable, Enumerable, predicate, projects, key selector, delegate, static, indexer, query operators, lambda. Explain new in "Lists": it creates a new object, here an empty list.
+4. "Going through items with foreach": remove everything about =>. Say what foreach does, what the loop variable holds in each pass, and that you must not add or remove items of the list inside the loop.
+5. "LINQ basics" is the section title. Explain n => n > 3 here, as: for each item n, check if n is greater than 3. Say what Where, Select and OrderBy each do, one sentence each, and that the original collection stays the same.
+6. Exercise: the solution loops directly over words.OrderBy(w => w) with string word and braces. The hints describe the steps in words and contain no complete line of code.
+7. Code starts right after the opening backtick and has no empty line at the end. output must be exactly what the code prints. No Markdown marks in text.
+Output only the complete code.
+'''
+
+[[steps]]
+ai = "openrouter"
+task = "Repair the answers"
+save = "learn-dotnet/src/stages/dataHandlingPractice.ts"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/stages/dataHandlingPractice.ts"]
+prompt = '''
+Keep the prompts and outputs of the 6 challenges. Rewrite how the answers are built, because the generated C# does not compile:
+- Some answers miss the semicolon at the end. Every C# statement in every answer must end with ; and there must be no variant without it.
+- The loops contain Console.WriteLine(string name) and Console.WriteLine(var name). Only the loop header has the type: foreach (string name in names) Console.WriteLine(name);
+- Challenge 6 must use the loop variable word, not name: foreach (string word in words.OrderBy(w => w)) Console.WriteLine(word);
+- Some answers contain ()() after the dictionary type. An empty dictionary is created with exactly one ().
+Use these helpers and nothing more complicated:
+arrayWays(type, name, values): string[] returns the 6 declarations, each ending with ;
+loops(variable, source): string[] returns 4 strings: string or var in the header, with { Console.WriteLine(variable); } or with Console.WriteLine(variable); and no braces.
+Combine with flatMap and join the parts with one space. For challenge 4 write plain arrays of complete declarations: 5 starts x 2 initializers = 10, and 3 empty starts (Dictionary<string, int> ages = new Dictionary<string, int>(); / var ages = new Dictionary<string, int>(); / Dictionary<string, int> ages = new();) x 2 ways to add = 6.
+Number of answers must be: 6, 6, 24, 16, 12, 24. No duplicates. Output only the complete code.
+'''
+
+[[steps]]
+ai = "gemini"
+task = "Fact-check the lesson again"
+save = ".ai/learn-dotnet-stage3-review.md"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/stages/dataHandling.ts"]
+prompt = '''
+Fact-check this C# lesson for beginners. Go through the paragraphs, hints and task sentence by sentence. For every sentence write one line:
+OK | the sentence
+WRONG | the sentence | what is true in C#
+UNEXPLAINED | the sentence | the word or symbol a beginner has not seen yet
+The reader already knows Console.WriteLine, variables, string interpolation, if, switch, for, while and methods.
+Do not skip sentences. Do not write anything else.
+'''

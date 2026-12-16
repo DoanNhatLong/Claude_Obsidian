@@ -1,0 +1,78 @@
+title = "Project: Learn DotNet stage 3 Data handling"
+request = "Build stage 3 the same way as stages 1 and 2"
+output = "[[Learn DotNet]], `learn-dotnet/src/stages/`"
+
+[[steps]]
+ai = "groq"
+task = "Write Data handling lesson"
+save = "learn-dotnet/src/stages/dataHandling.ts"
+inputs = ["10 Projects/Code Conventions.md"]
+prompt = '''
+Write dataHandling.ts, the lesson for stage 3 "Data handling" of a .NET course. The reader knows Console.WriteLine, variables, string interpolation, if, switch, for, while and methods. Explain every other word, symbol and method the first time it appears, including [ ], < >, foreach and =>.
+Start with: import type { Lesson } from '../lessons';
+Export const dataHandling: Lesson = { sections, exercise }, where
+Lesson = { sections: { title: string; paragraphs: string[]; code: string; output: string }[]; exercise: { task: string; hints: string[]; solution: string; output: string } }.
+Sections in this order: "Arrays", "Lists", "Going through items with foreach", "Dictionaries", "LINQ basics" (Where, Select, OrderBy).
+Each section: 2 or 3 short paragraphs in plain words, then one example of at most 10 lines.
+Facts that must be right: the first index is 0; an index outside the array is an error while the program runs, not a compiler error; an array has a fixed length, a list can grow; Length is for arrays and Count is for lists; each dictionary key is unique and reading a missing key is an error while the program runs; the order of items in a dictionary is not guaranteed, so do not print a dictionary with a loop; LINQ methods do not change the original collection.
+Exercise task: Declare a string array named words with the values pear, apple and fig, in that order. Then use foreach with a variable named word, together with OrderBy, to print the words in alphabetical order.
+The exercise has 3 hints that do not give away the full solution.
+Rules: every code and solution value is a complete Program.cs with top-level statements and no using lines, compiles without warnings and needs no input. output is exactly what it prints, lines joined with \n. Code is in String.raw template literals with the first line right after the opening backtick. Paragraphs, hints and task are plain text: no Markdown, asterisks or backticks. Do not mention later lessons. Keep the whole file under 110 lines. Output only the code.
+'''
+
+[[steps]]
+ai = "openrouter"
+task = "Write Data handling challenges"
+save = "learn-dotnet/src/stages/dataHandlingPractice.ts"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/stages/controlFlowPractice.ts", "learn-dotnet/src/checkCode.ts"]
+prompt = '''
+Write dataHandlingPractice.ts in the style of controlFlowPractice.ts. Start with: import type { Challenge } from '../checkCode';
+Export const dataHandlingPractice: Challenge[] with exactly 6 challenges of kind 'exact', in the order below.
+checkCode.ts compares tokens, so whitespace does not matter, but every other correct way to write the code must be in answers. Many combinations are needed, so build the answers with small helper functions and flatMap instead of typing each one.
+Array helper, 6 ways to declare an array of type T named N with values V: T[] N = { V }; / T[] N = [V]; / T[] N = new T[] { V }; / T[] N = new[] { V }; / var N = new T[] { V }; / var N = new[] { V };
+1. Prompt: Declare an int array named numbers with the values 4, 8 and 15. Then print the first value using its index.
+   Output: 4. Variants: the 6 array ways.
+2. Prompt: Declare a List<string> named fruits that starts with the value apple. Use Add to add banana, then print fruits.Count.
+   Output: 2. Variants for the declaration: List<string> fruits = followed by new List<string> { "apple" }; or new List<string>() { "apple" }; or new() { "apple" }; or ["apple"]; and var fruits = followed by one of the first two.
+3. Prompt: Declare a string array named names with the values Ann and Bob. Use foreach with a variable named name to print each one.
+   Output: Ann, Bob on separate lines. Variants: the 6 array ways; string name or var name; with or without braces.
+4. Prompt: Declare a Dictionary<string, int> named ages with the key Ann and the value 30. Then print the value for the key Ann.
+   Output: 30. Print line: Console.WriteLine(ages["Ann"]); Variants: start is Dictionary<string, int> ages = new Dictionary<string, int> or the same with var, each with or without (), or Dictionary<string, int> ages = new(); then the initializer is { ["Ann"] = 30 } or { { "Ann", 30 } }. Also: an empty dictionary created with (), followed by ages["Ann"] = 30; or ages.Add("Ann", 30);
+5. Prompt: Declare an int array named numbers with the values 5, 12, 8 and 20. In one line, print how many numbers are greater than 10. Use n => n > 10.
+   Output: 2. Variants: the 6 array ways; numbers.Where(n => n > 10).Count() or numbers.Count(n => n > 10).
+6. Prompt: Type your solution here: declare a string array named words with pear, apple and fig, in that order. Use foreach with a variable named word and OrderBy(w => w) to print the words in alphabetical order.
+   Output: apple, fig, pear on separate lines. Variants: the 6 array ways; string word or var word; with or without braces.
+Code is in String.raw template literals. Outputs with several lines use \n in a normal string. Output only the code.
+'''
+
+[[steps]]
+ai = "openrouter"
+task = "Register the lesson"
+save = "learn-dotnet/src/lessons.ts"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/lessons.ts"]
+prompt = '''
+Add stage 3 to this file: import { dataHandling } from './stages/dataHandling'; at the top, and the entry 3: dataHandling, after entry 2 in lessons. Change nothing else. Output only the complete code.
+'''
+
+[[steps]]
+ai = "groq"
+task = "Register the challenges"
+save = "learn-dotnet/src/practice.ts"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/practice.ts"]
+prompt = '''
+Add stage 3 to this file: import { dataHandlingPractice } from './stages/dataHandlingPractice'; at the top, and the entry 3: dataHandlingPractice, after entry 2 in practice. Change nothing else. Output only the complete code.
+'''
+
+[[steps]]
+ai = "gemini"
+task = "Fact-check the lesson"
+save = ".ai/learn-dotnet-stage3-review.md"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/stages/dataHandling.ts"]
+prompt = '''
+Fact-check this C# lesson for beginners. Go through the paragraphs, hints and task sentence by sentence. For every sentence write one line:
+OK | the sentence
+WRONG | the sentence | what is true in C#
+UNEXPLAINED | the sentence | the word or symbol a beginner has not seen yet
+The reader already knows Console.WriteLine, variables, string interpolation, if, switch, for, while and methods.
+Do not skip sentences. Do not write anything else.
+'''

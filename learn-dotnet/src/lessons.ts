@@ -1,4 +1,5 @@
 import { controlFlow } from './stages/controlFlow';
+import { dataHandling } from './stages/dataHandling';
 
 export interface LessonSection {
     title: string;
@@ -98,5 +99,6 @@ Console.WriteLine($"Hi, {name}! You are {age} years old.");`,
             output: "Hi, Charlie! You are 28 years old."
         }
     },
-    2: controlFlow
+    2: controlFlow,
+    3: dataHandling
 };

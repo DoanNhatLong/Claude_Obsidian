@@ -1,0 +1,23 @@
+title = "Project: Learn DotNet stage 3 Data handling (fix round 2)"
+request = "Restore the missing import lines"
+output = "[[Learn DotNet]], `learn-dotnet/src/stages/`"
+
+[[steps]]
+ai = "openrouter"
+task = "Restore lesson import"
+save = "learn-dotnet/src/stages/dataHandling.ts"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/stages/dataHandling.ts"]
+prompt = '''
+The build fails because the type Lesson is not imported. Add this as the first line: import type { Lesson } from '../lessons';
+Change nothing else. Output only the complete code.
+'''
+
+[[steps]]
+ai = "openrouter"
+task = "Restore challenges import"
+save = "learn-dotnet/src/stages/dataHandlingPractice.ts"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/stages/dataHandlingPractice.ts"]
+prompt = '''
+The build fails because the type Challenge is not imported. Add this as the first line: import type { Challenge } from '../checkCode';
+Change nothing else. Output only the complete code.
+'''

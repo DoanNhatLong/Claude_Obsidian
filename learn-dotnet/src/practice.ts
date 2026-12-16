@@ -1,5 +1,6 @@
 import type { Challenge } from './checkCode';
 import { controlFlowPractice } from './stages/controlFlowPractice';
+import { dataHandlingPractice } from './stages/dataHandlingPractice';
 
 export const practice: Record<number, Challenge[]> = {
   1: [
@@ -63,4 +64,5 @@ Console.WriteLine($"I live in {city}");`,
     },
   ],
   2: controlFlowPractice,
+  3: dataHandlingPractice,
 };
