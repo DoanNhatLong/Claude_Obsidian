@@ -1,3 +1,5 @@
+import { controlFlow } from './stages/controlFlow';
+
 export interface LessonSection {
     title: string;
     paragraphs: string[];
@@ -95,5 +97,6 @@ int age = 28;
 Console.WriteLine($"Hi, {name}! You are {age} years old.");`,
             output: "Hi, Charlie! You are 28 years old."
         }
-    }
+    },
+    2: controlFlow
 };

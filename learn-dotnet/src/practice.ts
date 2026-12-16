@@ -1,4 +1,5 @@
 import type { Challenge } from './checkCode';
+import { controlFlowPractice } from './stages/controlFlowPractice';
 
 export const practice: Record<number, Challenge[]> = {
   1: [
@@ -61,4 +62,5 @@ Console.WriteLine($"I live in {city}");`,
       prompt: 'Type your solution here. Use your own name and age.',
     },
   ],
+  2: controlFlowPractice,
 };

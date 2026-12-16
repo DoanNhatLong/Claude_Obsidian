@@ -1,0 +1,17 @@
+title = "Project: Learn DotNet stage 2 Control flow (fix round)"
+request = "Correct the lesson text after Claude's check"
+output = "[[Learn DotNet]], `learn-dotnet/src/stages/controlFlow.ts`"
+
+[[steps]]
+ai = "groq"
+task = "Fix lesson text"
+save = "learn-dotnet/src/stages/controlFlow.ts"
+inputs = ["10 Projects/Code Conventions.md", "learn-dotnet/src/stages/controlFlow.ts"]
+prompt = '''
+Change only these paragraphs in the file, keep all code, outputs and everything else exactly as it is:
+1. "Choosing with switch", paragraph 2: it says execution falls through to the next case without break. That is wrong in C#. Say: each case label is one possible value, and every case that contains code must end, usually with break. If you forget it, the C# compiler reports an error.
+2. "Making decisions with if and else", paragraph 3: explain in plain words that == means equal to, != means not equal to, and >= means greater than or equal to. Add that a single = stores a value, so it is not a comparison.
+3. "Repeating with for", paragraph 3: replace it. Say that i++ means add 1 to i, and that in the example i starts at 1 and the loop stops when i is greater than 5.
+4. "Repeating with while", paragraph 3: it promises a do-while lesson that does not exist. Replace it with: In the example, count++ adds 1 each time, so the condition becomes false after three passes.
+Output only the complete code.
+'''

@@ -10,6 +10,7 @@ tags: [home]
 - [[Project Ticket]]
 - [[Code Conventions]] ← rules every AI follows when coding
 - [[AI Workflow]]
+- [[Stage 2 Prompts]] ← what was sent to each AI, and where it came from
 - [[AI Log]] ← what each AI did
 
 ## Folders
