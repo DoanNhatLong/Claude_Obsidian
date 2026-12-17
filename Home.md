@@ -10,6 +10,7 @@ tags: [home]
 - [[Project Ticket]]
 - [[Code Conventions]] ← rules every AI follows when coding
 - [[AI Workflow]]
+- [[How The AIs Got Context]] ← how stages 2 and 3 were explained to the AIs
 - [[Stage Comparison]] ← stages 1, 2 and 3 side by side
 - [[Stage 1 Prompts]], [[Stage 3 Prompts]]
 - [[Stage 2 Prompts]] ← what was sent to each AI, and where it came from
